@@ -1,109 +1,2708 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <meta name="theme-color" content="#f5b5c5">
-  <title>Samsung Home Screen</title>
-  <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>AuraOS — Adaptive Multi-Device Operating System</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --accent-soft: rgba(59, 130, 246, 0.16);
+      --glass-bg: rgba(18, 22, 33, 0.72);
+      --glass-bg-elevated: rgba(26, 32, 48, 0.85);
+      --glass-border: rgba(255, 255, 255, 0.13);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --win-bg: rgba(17, 21, 31, 0.88);
+      --win-header: rgba(28, 34, 50, 0.92);
+      --input-bg: rgba(15, 23, 42, 0.65);
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    body.light-theme {
+      --glass-bg: rgba(255, 255, 255, 0.74);
+      --glass-bg-elevated: rgba(255, 255, 255, 0.92);
+      --glass-border: rgba(15, 23, 42, 0.12);
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --win-bg: rgba(255, 255, 255, 0.92);
+      --win-header: rgba(241, 245, 249, 0.95);
+      --input-bg: rgba(241, 245, 249, 0.85);
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    input, textarea, [contenteditable="true"], .selectable {
+      user-select: text;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--text-main);
+      background: #070a12;
+    }
+
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Dynamic Wallpapers */
+    .wp-aurora {
+      background: radial-gradient(circle at 15% 20%, #1e3a8a 0%, transparent 45%),
+                  radial-gradient(circle at 85% 25%, #581c87 0%, transparent 50%),
+                  radial-gradient(circle at 50% 85%, #0f766e 0%, transparent 55%),
+                  linear-gradient(135deg, #090d16 0%, #111827 100%);
+    }
+    .wp-sunset {
+      background: radial-gradient(circle at 20% 15%, #be123c 0%, transparent 48%),
+                  radial-gradient(circle at 80% 30%, #d97706 0%, transparent 52%),
+                  radial-gradient(circle at 45% 90%, #4c1d95 0%, transparent 55%),
+                  linear-gradient(135deg, #180c1e 0%, #271226 100%);
+    }
+    .wp-ocean {
+      background: radial-gradient(circle at 25% 25%, #0284c7 0%, transparent 50%),
+                  radial-gradient(circle at 80% 75%, #0d9488 0%, transparent 50%),
+                  linear-gradient(160deg, #061523 0%, #0b2942 100%);
+    }
+    .wp-daylight {
+      background: radial-gradient(circle at 20% 20%, #bae6fd 0%, transparent 50%),
+                  radial-gradient(circle at 80% 30%, #ddd6fe 0%, transparent 50%),
+                  radial-gradient(circle at 50% 85%, #fed7aa 0%, transparent 55%),
+                  linear-gradient(135deg, #e0f2fe 0%, #f1f5f9 100%);
+    }
+    .wp-emerald {
+      background: radial-gradient(circle at 18% 80%, #065f46 0%, transparent 50%),
+                  radial-gradient(circle at 82% 20%, #1d4ed8 0%, transparent 50%),
+                  linear-gradient(145deg, #061311 0%, #0f172a 100%);
+    }
+
+    /* Glass Surfaces */
+    .glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      border: 1px solid var(--glass-border);
+    }
+
+    .glass-elevated {
+      background: var(--glass-bg-elevated);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border: 1px solid var(--glass-border);
+    }
+
+    /* Boot & OOBE Animations */
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(1); filter: drop-shadow(0 0 18px rgba(59, 130, 246, 0.55)); }
+      50% { transform: scale(1.06); filter: drop-shadow(0 0 32px rgba(139, 92, 246, 0.8)); }
+    }
+    .boot-logo {
+      animation: pulseGlow 2.4s ease-in-out infinite;
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(18px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .anim-step {
+      animation: fadeSlideUp 0.42s var(--spring) forwards;
+    }
+
+    /* Window Animations */
+    .os-window {
+      position: absolute;
+      background: var(--win-bg);
+      backdrop-filter: blur(26px) saturate(170%);
+      -webkit-backdrop-filter: blur(26px) saturate(170%);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.52), 0 0 0 1px rgba(255, 255, 255, 0.05);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: transform 0.32s var(--spring), opacity 0.26s ease, border-radius 0.3s var(--spring);
+      transform-origin: center center;
+    }
+
+    .os-window.dragging, .os-window.resizing {
+      transition: none !important;
+    }
+
+    .os-window.win-opening {
+      opacity: 0;
+      transform: scale(0.86) translateY(24px);
+    }
+
+    .os-window.win-closing {
+      opacity: 0 !important;
+      transform: scale(0.84) translateY(20px) !important;
+      pointer-events: none;
+    }
+
+    .os-window.win-minimized {
+      opacity: 0 !important;
+      transform: scale(0.45) translateY(260px) !important;
+      pointer-events: none;
+    }
+
+    /* PC Mode Windows */
+    body.mode-pc .os-window {
+      border-radius: 14px;
+    }
+    body.mode-pc .os-window.maximized {
+      top: 0 !important;
+      left: 0 !important;
+      width: 100% !important;
+      height: calc(100% - 56px) !important;
+      border-radius: 0 !important;
+    }
+
+    /* Tablet Mode Windows */
+    body.mode-tablet .os-window {
+      top: 34px !important;
+      left: 16px !important;
+      width: calc(100% - 32px) !important;
+      height: calc(100% - 118px) !important;
+      border-radius: 22px !important;
+    }
+    body.mode-tablet .os-window.tablet-split-left {
+      left: 14px !important;
+      width: calc(50% - 20px) !important;
+    }
+    body.mode-tablet .os-window.tablet-split-right {
+      left: calc(50% + 6px) !important;
+      width: calc(50% - 20px) !important;
+    }
+
+    /* Phone Mode Windows */
+    body.mode-phone .os-window {
+      top: 34px !important;
+      left: 0 !important;
+      width: 100% !important;
+      height: calc(100% - 62px) !important;
+      border-radius: 0 !important;
+      border-left: none;
+      border-right: none;
+    }
+    body.mode-phone .os-window.win-opening {
+      opacity: 0;
+      transform: scale(0.78) translateY(60px);
+      border-radius: 32px !important;
+    }
+    body.mode-phone .os-window.win-closing {
+      opacity: 0 !important;
+      transform: scale(0.75) translateY(80px) !important;
+      border-radius: 32px !important;
+    }
+
+    /* Phone Shell Frame on Desktop Viewports */
+    #device-stage {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.4s ease;
+    }
+
+    #os-viewport {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      transition: all 0.45s var(--spring);
+    }
+
+    @media (min-width: 640px) {
+      body.mode-phone #device-stage {
+        background: radial-gradient(circle at 50% 40%, #1e293b 0%, #060911 100%);
+        padding: 16px;
+      }
+      body.mode-phone #os-viewport {
+        width: 400px;
+        max-width: 100%;
+        height: 820px;
+        max-height: calc(100vh - 32px);
+        border-radius: 46px;
+        border: 8px solid #1e2433;
+        box-shadow: 0 30px 90px rgba(0, 0, 0, 0.75), 0 0 0 2px rgba(255, 255, 255, 0.12);
+      }
+    }
+
+    /* App Icon Hover & Tap */
+    .app-tile {
+      transition: transform 0.22s var(--bounce), background-color 0.2s ease;
+    }
+    .app-tile:hover {
+      transform: translateY(-3px) scale(1.04);
+    }
+    .app-tile:active {
+      transform: scale(0.92);
+    }
+
+    /* Resize Handle */
+    .resize-handle {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: 18px;
+      height: 18px;
+      cursor: nwse-resize;
+      z-index: 20;
+    }
+    body.mode-tablet .resize-handle,
+    body.mode-phone .resize-handle {
+      display: none;
+    }
+
+    /* Popover Panels (Start Menu, Control Center, App Switcher) */
+    .panel-pop {
+      transition: opacity 0.25s ease, transform 0.3s var(--spring);
+    }
+    .panel-hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(14px) scale(0.96);
+    }
+    .panel-top-hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-14px) scale(0.96);
+    }
+
+    /* Custom Scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.3);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.5);
+    }
+
+    /* Toast Notification */
+    @keyframes toastIn {
+      from { opacity: 0; transform: translate(-50%, -18px) scale(0.95); }
+      to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    }
+    .os-toast {
+      animation: toastIn 0.3s var(--spring) forwards;
+    }
+  </style>
 </head>
-<body>
-  <main class="phone" id="phone">
-    <div class="wallpaper" aria-hidden="true">
-      <div class="blob blob-a"></div><div class="blob blob-b"></div>
-      <div class="blob blob-c"></div><div class="blob blob-d"></div>
-      <div class="blob blob-e"></div>
+<body class="wp-aurora">
+
+  <!-- ==================== BOOT SCREEN ==================== -->
+  <div id="boot-screen" class="fixed inset-0 z-[9999] bg-[#060911] flex flex-col items-center justify-center text-white transition-opacity duration-700">
+    <div class="boot-logo mb-6">
+      <svg width="76" height="76" viewBox="0 0 80 80" fill="none">
+        <defs>
+          <linearGradient id="auraGrad" x1="0" y1="0" x2="80" y2="80" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#38bdf8"/>
+            <stop offset="50%" stop-color="#6366f1"/>
+            <stop offset="100%" stop-color="#c084fc"/>
+          </linearGradient>
+        </defs>
+        <rect x="6" y="6" width="68" height="68" rx="20" fill="url(#auraGrad)" fill-opacity="0.18" stroke="url(#auraGrad)" stroke-width="2.5"/>
+        <circle cx="40" cy="40" r="18" stroke="url(#auraGrad)" stroke-width="3.5"/>
+        <circle cx="40" cy="40" r="7" fill="#fff"/>
+      </svg>
     </div>
+    <h1 class="text-2xl font-semibold tracking-tight mb-1">AuraOS</h1>
+    <p id="boot-status" class="text-xs text-slate-400 mb-6">Initializing adaptive kernel...</p>
+    <div class="w-52 h-1.5 bg-slate-800 rounded-full overflow-hidden">
+      <div id="boot-bar" class="h-full bg-gradient-to-r from-sky-400 via-indigo-500 to-purple-500 rounded-full transition-all duration-300" style="width: 10%;"></div>
+    </div>
+  </div>
 
-    <header class="status">
-      <span class="clock" id="clock">20:20</span>
-      <span class="silent">◢</span>
-      <span class="status-spacer"></span>
-      <span class="signal"><i></i><i></i><i></i></span>
-      <span class="wifi">⌁</span>
-      <span class="battery"><b>30</b></span>
-    </header>
-    <div class="camera-island"></div>
-
-    <section class="home" id="home">
-      <div class="widgets">
-        <div class="weather widget">
-          <div class="sun-cloud"><span class="sun"></span><span class="cloud"></span></div>
-          <div class="degrees">24°</div>
-          <div class="condition">Partly cloudy</div>
-          <div class="high-low">↑24° / ↓20°</div>
-          <div class="location">Current location</div>
+  <!-- ==================== OOBE / FIRST-TIME SETUP WIZARD ==================== -->
+  <div id="oobe-screen" class="fixed inset-0 z-[9000] hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-2xl">
+    <div class="glass-elevated w-full max-w-xl rounded-3xl p-6 sm:p-8 shadow-2xl border border-white/15 relative overflow-hidden">
+      <!-- Top Progress Dots & Skip -->
+      <div class="flex items-center justify-between mb-6">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-blue-500 transition-all" id="oobe-dot-0"></span>
+          <span class="w-2.5 h-2.5 rounded-full bg-slate-600 transition-all" id="oobe-dot-1"></span>
+          <span class="w-2.5 h-2.5 rounded-full bg-slate-600 transition-all" id="oobe-dot-2"></span>
+          <span class="w-2.5 h-2.5 rounded-full bg-slate-600 transition-all" id="oobe-dot-3"></span>
         </div>
-        <div class="right-widgets">
-          <div class="moments widget">Today’s<br>moments</div>
-          <div class="activity widget">
-            <div class="rings"><span>♡</span></div>
-            <div class="stats">
-              <div><b class="green">➜</b> 4,350</div>
-              <div><b class="blue">◷</b> 76</div>
-              <div><b class="purple">♨</b> 860</div>
+        <button onclick="OS.finishOOBE(true)" class="text-xs font-medium text-slate-400 hover:text-white px-3 py-1.5 rounded-full bg-white/5 hover:bg-white/10 transition">
+          Skip Setup
+        </button>
+      </div>
+
+      <!-- Step 0: Welcome & Hardware Detection -->
+      <div id="oobe-step-0" class="anim-step">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/15 border border-blue-400/30 text-blue-300 text-xs font-medium mb-4">
+          <span class="w-2 h-2 rounded-full bg-blue-400 animate-ping"></span>
+          Hardware Form Factor Detected
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-bold mb-2">Welcome to AuraOS</h2>
+        <p class="text-sm text-slate-300 mb-6">
+          We analyzed your display (<span id="oobe-res" class="font-mono-code text-sky-300">1920x1080</span>) and input sensors. Choose your primary workspace mode below—you can switch between them anytime in one click.
+        </p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-7">
+          <button type="button" onclick="OS.selectOOBEMode('pc')" id="oobe-mode-pc" class="oobe-mode-card p-4 rounded-2xl border border-white/10 bg-white/5 hover:bg-white/10 text-left transition flex flex-col justify-between">
+            <div class="mb-3 text-sky-400">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+            </div>
+            <div>
+              <div class="font-semibold text-sm flex items-center justify-between">
+                Desktop PC
+                <span id="badge-rec-pc" class="hidden text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">Auto</span>
+              </div>
+              <div class="text-xs text-slate-400 mt-0.5">Floating windows & taskbar</div>
+            </div>
+          </button>
+
+          <button type="button" onclick="OS.selectOOBEMode('tablet')" id="oobe-mode-tablet" class="oobe-mode-card p-4 rounded-2xl border border-white/10 bg-white/5 hover:bg-white/10 text-left transition flex flex-col justify-between">
+            <div class="mb-3 text-purple-400">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="2" width="16" height="20" rx="2.5"/><circle cx="12" cy="18" r="1"/></svg>
+            </div>
+            <div>
+              <div class="font-semibold text-sm flex items-center justify-between">
+                Tablet OS
+                <span id="badge-rec-tablet" class="hidden text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">Auto</span>
+              </div>
+              <div class="text-xs text-slate-400 mt-0.5">Widgets, split view & dock</div>
+            </div>
+          </button>
+
+          <button type="button" onclick="OS.selectOOBEMode('phone')" id="oobe-mode-phone" class="oobe-mode-card p-4 rounded-2xl border border-white/10 bg-white/5 hover:bg-white/10 text-left transition flex flex-col justify-between">
+            <div class="mb-3 text-pink-400">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg>
+            </div>
+            <div>
+              <div class="font-semibold text-sm flex items-center justify-between">
+                Phone OS
+                <span id="badge-rec-phone" class="hidden text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">Auto</span>
+              </div>
+              <div class="text-xs text-slate-400 mt-0.5">Touch grid & gesture bar</div>
+            </div>
+          </button>
+        </div>
+
+        <div class="flex justify-end">
+          <button onclick="OS.nextOOBEStep(1)" class="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-medium text-sm shadow-lg shadow-blue-600/30 transition">
+            Continue
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 1: Appearance & Wallpaper -->
+      <div id="oobe-step-1" class="hidden anim-step">
+        <h2 class="text-2xl font-bold mb-1.5">Make it yours</h2>
+        <p class="text-sm text-slate-300 mb-5">Select a glassmorphism surface theme and dynamic wallpaper.</p>
+
+        <div class="mb-5">
+          <label class="text-xs font-semibold uppercase tracking-wider text-slate-400 block mb-2">Interface Theme</label>
+          <div class="grid grid-cols-2 gap-3">
+            <button onclick="OS.setTheme('dark')" id="oobe-theme-dark" class="p-3.5 rounded-xl border border-blue-500 bg-slate-900/80 text-white text-left flex items-center gap-3 transition">
+              <span class="w-6 h-6 rounded-full bg-slate-800 border border-white/20 flex items-center justify-center">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+              </span>
+              <div>
+                <div class="text-sm font-medium">Dark Glass</div>
+                <div class="text-[11px] text-slate-400">Deep obsidian blur</div>
+              </div>
+            </button>
+            <button onclick="OS.setTheme('light')" id="oobe-theme-light" class="p-3.5 rounded-xl border border-white/10 bg-white/10 text-left flex items-center gap-3 transition">
+              <span class="w-6 h-6 rounded-full bg-sky-100 text-slate-900 flex items-center justify-center">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2"/></svg>
+              </span>
+              <div>
+                <div class="text-sm font-medium">Frosted Light</div>
+                <div class="text-[11px] text-slate-400">Crisp daylight translucency</div>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <div class="mb-7">
+          <label class="text-xs font-semibold uppercase tracking-wider text-slate-400 block mb-2">Wallpaper</label>
+          <div class="grid grid-cols-5 gap-2.5">
+            <button onclick="OS.setWallpaper('wp-aurora')" class="h-14 rounded-xl wp-aurora border-2 border-white/40 hover:scale-105 transition" title="Aurora"></button>
+            <button onclick="OS.setWallpaper('wp-sunset')" class="h-14 rounded-xl wp-sunset border-2 border-white/20 hover:scale-105 transition" title="Sunset"></button>
+            <button onclick="OS.setWallpaper('wp-ocean')" class="h-14 rounded-xl wp-ocean border-2 border-white/20 hover:scale-105 transition" title="Deep Ocean"></button>
+            <button onclick="OS.setWallpaper('wp-emerald')" class="h-14 rounded-xl wp-emerald border-2 border-white/20 hover:scale-105 transition" title="Emerald"></button>
+            <button onclick="OS.setWallpaper('wp-daylight')" class="h-14 rounded-xl wp-daylight border-2 border-white/20 hover:scale-105 transition" title="Daylight"></button>
+          </div>
+        </div>
+
+        <div class="flex justify-between">
+          <button onclick="OS.nextOOBEStep(0)" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-sm font-medium transition">Back</button>
+          <button onclick="OS.nextOOBEStep(2)" class="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-medium text-sm shadow-lg shadow-blue-600/30 transition">Continue</button>
+        </div>
+      </div>
+
+      <!-- Step 2: Profile Creation -->
+      <div id="oobe-step-2" class="hidden anim-step">
+        <h2 class="text-2xl font-bold mb-1.5">Create your profile</h2>
+        <p class="text-sm text-slate-300 mb-6">This personalizes your desktop, terminal prompt, and local workspace.</p>
+
+        <div class="flex flex-col sm:flex-row items-center gap-5 mb-6">
+          <div id="oobe-avatar-preview" class="w-20 h-20 rounded-full bg-gradient-to-tr from-blue-500 to-purple-500 flex items-center justify-center text-2xl font-bold text-white shadow-xl shrink-0">
+            AU
+          </div>
+          <div class="w-full space-y-3">
+            <div>
+              <label class="text-xs text-slate-400 block mb-1">Display Name</label>
+              <input id="oobe-username-input" type="text" value="Alex Mercer" maxlength="24" oninput="OS.previewProfile()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/80 border border-white/15 text-white text-sm focus:outline-none focus:border-blue-500" placeholder="Enter your name" />
+            </div>
+            <div>
+              <label class="text-xs text-slate-400 block mb-1.5">Avatar Accent</label>
+              <div class="flex gap-2.5">
+                <button type="button" onclick="OS.setAvatarGradient('from-blue-500 to-purple-500')" class="w-7 h-7 rounded-full bg-gradient-to-tr from-blue-500 to-purple-500 ring-2 ring-white/50"></button>
+                <button type="button" onclick="OS.setAvatarGradient('from-emerald-400 to-teal-600')" class="w-7 h-7 rounded-full bg-gradient-to-tr from-emerald-400 to-teal-600"></button>
+                <button type="button" onclick="OS.setAvatarGradient('from-rose-500 to-orange-500')" class="w-7 h-7 rounded-full bg-gradient-to-tr from-rose-500 to-orange-500"></button>
+                <button type="button" onclick="OS.setAvatarGradient('from-amber-400 to-pink-600')" class="w-7 h-7 rounded-full bg-gradient-to-tr from-amber-400 to-pink-600"></button>
+                <button type="button" onclick="OS.setAvatarGradient('from-cyan-400 to-indigo-600')" class="w-7 h-7 rounded-full bg-gradient-to-tr from-cyan-400 to-indigo-600"></button>
+              </div>
             </div>
           </div>
         </div>
+
+        <div class="flex justify-between">
+          <button onclick="OS.nextOOBEStep(1)" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-sm font-medium transition">Back</button>
+          <button onclick="OS.nextOOBEStep(3)" class="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-medium text-sm shadow-lg shadow-blue-600/30 transition">Finish Setup</button>
+        </div>
       </div>
 
-      <div class="google-search" role="button" tabindex="0" aria-label="Google search">
-        <span class="google-g">G</span>
-        <span class="search-actions"><b>🎙</b><b>◉</b></span>
+      <!-- Step 3: Finalizing -->
+      <div id="oobe-step-3" class="hidden anim-step text-center py-6">
+        <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-blue-500/20 border border-blue-400/30 flex items-center justify-center text-blue-400">
+          <svg class="animate-spin" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+        </div>
+        <h2 class="text-xl font-bold mb-1">Preparing your workspace...</h2>
+        <p class="text-sm text-slate-400">Configuring adaptive window manager & local file system</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN OS DEVICE STAGE ==================== -->
+  <div id="device-stage">
+    <div id="os-viewport" class="wp-aurora">
+
+      <!-- Toast Container -->
+      <div id="os-toast-area" class="fixed top-12 left-1/2 -translate-x-1/2 z-[8500] pointer-events-none flex flex-col items-center gap-2"></div>
+
+      <!-- ==================== TOP STATUS BAR (TABLET & PHONE MODES) ==================== -->
+      <header id="mobile-status-bar" class="hidden absolute top-0 left-0 right-0 h-[34px] px-5 z-[4000] items-center justify-between text-xs font-semibold tracking-tight">
+        <div class="flex items-center gap-2">
+          <span id="mobile-clock">12:00</span>
+          <span id="mobile-mode-pill" class="text-[10px] px-1.5 py-0.5 rounded-full bg-white/15 uppercase tracking-wider">Tablet</span>
+        </div>
+
+        <!-- Phone Dynamic Notch -->
+        <div id="phone-notch" class="hidden w-24 h-5 bg-black rounded-full items-center justify-end px-2.5 border border-white/10">
+          <span class="w-2 h-2 rounded-full bg-emerald-500/80"></span>
+        </div>
+
+        <button onclick="OS.toggleControlCenter()" class="flex items-center gap-2.5 px-2 py-1 rounded-full hover:bg-white/10 transition" title="Open Control Center">
+          <!-- Wi-Fi SVG -->
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+          <!-- Battery SVG -->
+          <div class="flex items-center gap-1">
+            <span class="text-[11px]">98%</span>
+            <svg width="18" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="16" height="10" rx="2"/><line x1="22" y1="11" x2="22" y2="13"/><rect x="4" y="9" width="12" height="6" rx="1" fill="currentColor"/></svg>
+          </div>
+        </button>
+      </header>
+
+      <!-- ==================== DESKTOP / HOME SCREEN SURFACE ==================== -->
+      <main id="desktop-surface" class="absolute inset-0 overflow-hidden" onclick="OS.handleDesktopClick(event)">
+        <!-- PC Desktop Icons Grid -->
+        <div id="pc-desktop-icons" class="p-5 grid grid-flow-col grid-rows-6 gap-3 w-max h-[calc(100%-64px)] content-start"></div>
+
+        <!-- Tablet Home Screen (Widgets + App Grid) -->
+        <div id="tablet-home-screen" class="hidden pt-12 pb-24 px-6 sm:px-10 h-full overflow-y-auto flex-col justify-between max-w-5xl mx-auto">
+          <!-- Tablet Widgets Row -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+            <div class="glass rounded-3xl p-5 flex flex-col justify-between">
+              <div class="text-xs uppercase tracking-wider text-sky-400 font-semibold">Local Time</div>
+              <div id="tablet-widget-time" class="text-3xl font-bold mt-1">12:00</div>
+              <div id="tablet-widget-date" class="text-xs opacity-75 mt-1">Monday, Nov 30</div>
+            </div>
+            <div class="glass rounded-3xl p-5 flex items-center justify-between">
+              <div>
+                <div class="text-xs uppercase tracking-wider text-amber-400 font-semibold">Weather</div>
+                <div class="text-2xl font-bold mt-1">21°C</div>
+                <div class="text-xs opacity-75">Partly Cloudy • Sofia</div>
+              </div>
+              <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            </div>
+            <div onclick="OS.openApp('notes')" class="glass rounded-3xl p-5 cursor-pointer hover:bg-white/10 transition flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span class="text-xs uppercase tracking-wider text-emerald-400 font-semibold">Quick Note</span>
+                <span class="text-[11px] opacity-60">Tap to open</span>
+              </div>
+              <p id="tablet-widget-note" class="text-xs opacity-85 line-clamp-2 mt-2">Welcome to AuraOS! Tap here to jot down ideas or manage tasks.</p>
+            </div>
+          </div>
+
+          <!-- Tablet App Icons Grid -->
+          <div id="tablet-app-grid" class="grid grid-cols-4 sm:grid-cols-5 gap-6 my-auto py-2"></div>
+        </div>
+
+        <!-- Phone Home Screen (Compact Widget + 4-Col Grid) -->
+        <div id="phone-home-screen" class="hidden pt-12 pb-24 px-5 h-full overflow-y-auto flex-col justify-between">
+          <div class="glass rounded-3xl p-4 mb-5 flex items-center justify-between">
+            <div>
+              <div id="phone-widget-date" class="text-[11px] uppercase tracking-wider text-sky-400 font-semibold">MONDAY, NOV 30</div>
+              <div id="phone-widget-time" class="text-3xl font-bold leading-tight">12:00</div>
+              <div class="text-xs opacity-75 mt-0.5">21°C • Clear Sky</div>
+            </div>
+            <button onclick="OS.toggleControlCenter()" class="p-3 rounded-2xl bg-white/10 hover:bg-white/15 transition" title="Quick Switch Mode">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="currentColor"/><circle cx="15" cy="12" r="2" fill="currentColor"/><circle cx="11" cy="18" r="2" fill="currentColor"/></svg>
+            </button>
+          </div>
+
+          <div id="phone-app-grid" class="grid grid-cols-4 gap-x-3 gap-y-5 my-auto"></div>
+        </div>
+
+        <!-- ==================== WINDOWS CONTAINER ==================== -->
+        <div id="windows-layer" class="absolute inset-0 pointer-events-none z-[1000]"></div>
+      </main>
+
+      <!-- ==================== PC TASKBAR ==================== -->
+      <footer id="pc-taskbar" class="absolute bottom-0 left-0 right-0 h-[56px] glass-elevated z-[4000] px-3 flex items-center justify-between border-t border-white/10">
+        <!-- Left: Start Button + Quick Mode Pill -->
+        <div class="flex items-center gap-2">
+          <button onclick="OS.toggleStartMenu()" id="pc-start-btn" class="flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-white/10 active:scale-95 transition font-semibold text-sm">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <rect x="3" y="3" width="8" height="8" rx="2" fill="#38bdf8"/>
+              <rect x="13" y="3" width="8" height="8" rx="2" fill="#818cf8"/>
+              <rect x="3" y="13" width="8" height="8" rx="2" fill="#c084fc"/>
+              <rect x="13" y="13" width="8" height="8" rx="2" fill="#34d399"/>
+            </svg>
+            <span class="hidden sm:inline">Aura</span>
+          </button>
+
+          <div class="h-5 w-[1px] bg-white/10 mx-1"></div>
+
+          <!-- Running & Pinned Apps -->
+          <div id="pc-taskbar-apps" class="flex items-center gap-1.5 overflow-x-auto max-w-[52vw]"></div>
+        </div>
+
+        <!-- Right: Form Factor Switcher + System Tray -->
+        <div class="flex items-center gap-1.5">
+          <button onclick="OS.toggleControlCenter()" class="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-xs font-medium transition" title="Switch Device Mode & Quick Settings">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+            <span class="hidden md:inline">PC Mode</span>
+          </button>
+
+          <button onclick="OS.toggleControlCenter()" class="flex items-center gap-2.5 px-3 py-1.5 rounded-xl hover:bg-white/10 transition text-right">
+            <div class="hidden sm:flex items-center gap-1.5 opacity-80">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+            </div>
+            <div class="leading-tight">
+              <div id="pc-clock-time" class="text-xs font-semibold">12:00 PM</div>
+              <div id="pc-clock-date" class="text-[10px] opacity-70">11/30/2026</div>
+            </div>
+          </button>
+        </div>
+      </footer>
+
+      <!-- ==================== TABLET FLOATING DOCK & HOME BAR ==================== -->
+      <div id="tablet-dock-wrapper" class="hidden absolute bottom-2 left-0 right-0 z-[4000] flex-col items-center pointer-events-none">
+        <div id="tablet-dock" class="glass-elevated pointer-events-auto px-3.5 py-2.5 rounded-3xl flex items-center gap-3 shadow-2xl mb-1.5"></div>
+        <button onclick="OS.goHome()" class="pointer-events-auto w-36 h-1.5 rounded-full bg-white/50 hover:bg-white/80 transition" title="Go to Home Screen"></button>
       </div>
 
-      <div class="apps main-apps">
-        <button class="app" data-app="Smart Switch">
-          <img class="app-icon-img" src="assets/smart-switch.png" alt="Smart Switch">
-          <span>Smart<br>Switch</span>
-        </button>
-        <button class="app" data-app="Themes">
-          <img class="app-icon-img" src="assets/themes.png" alt="Themes">
-          <span>Themes</span>
-        </button>
-        <button class="app" data-app="Health">
-          <img class="app-icon-img" src="assets/health.png" alt="Health">
-          <span>Health</span>
-        </button>
-        <button class="app" data-app="Settings">
-          <img class="app-icon-img" src="assets/settings.png" alt="Settings">
-          <span>Settings</span>
-        </button>
+      <!-- ==================== PHONE BOTTOM DOCK & GESTURE BAR ==================== -->
+      <div id="phone-dock-wrapper" class="hidden absolute bottom-0 left-0 right-0 z-[4000] flex-col items-center pb-1.5 pointer-events-none">
+        <div id="phone-dock" class="glass-elevated pointer-events-auto px-4 py-2.5 rounded-3xl flex items-center justify-around gap-4 w-[90%] max-w-[340px] shadow-xl mb-2"></div>
+        <div class="pointer-events-auto flex items-center justify-center gap-6 w-full py-1">
+          <button onclick="OS.toggleAppSwitcher()" class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-white/10 hover:bg-white/20 transition">Apps</button>
+          <button onclick="OS.goHome()" class="w-28 h-1.5 rounded-full bg-white/60 hover:bg-white transition" title="Home"></button>
+          <button onclick="OS.toggleControlCenter()" class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-white/10 hover:bg-white/20 transition">Mode</button>
+        </div>
       </div>
 
-      <div class="page-indicator"><span>≡</span><b>◆</b><i></i></div>
+      <!-- ==================== PC START MENU ==================== -->
+      <div id="pc-start-menu" class="panel-pop panel-hidden glass-elevated absolute bottom-[66px] left-3 w-[340px] sm:w-[400px] rounded-2xl p-5 z-[5000] shadow-2xl">
+        <div class="relative mb-4">
+          <input id="start-search-input" type="text" oninput="OS.filterStartApps(this.value)" placeholder="Search apps, files, or settings..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-black/25 border border-white/10 text-sm focus:outline-none focus:border-blue-500" />
+          <svg class="absolute left-3 top-2.5 opacity-50" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </div>
 
-      <nav class="dock">
-        <button class="app" data-app="Phone">
-          <img class="app-icon-img" src="assets/phone.png" alt="Phone">
-        </button>
-        <button class="app" data-app="Messages">
-          <img class="app-icon-img" src="assets/messages.png" alt="Messages">
-        </button>
-        <button class="app" data-app="Gallery">
-          <img class="app-icon-img" src="assets/gallery.png" alt="Gallery">
-        </button>
-        <button class="app" data-app="Camera">
-          <img class="app-icon-img" src="assets/camera.png" alt="Camera">
-        </button>
-      </nav>
-    </section>
+        <div class="text-xs font-semibold uppercase tracking-wider opacity-60 mb-2.5">All Applications</div>
+        <div id="start-apps-grid" class="grid grid-cols-3 gap-2 mb-4 max-h-60 overflow-y-auto"></div>
 
-    <section class="app-view" id="appView" aria-hidden="true">
-      <div class="app-topbar">
-        <button id="backButton" aria-label="Back">‹</button>
-        <span id="appTitle">App</span>
-        <span>⋮</span>
+        <div class="pt-3 border-t border-white/10 flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div id="start-user-avatar" class="w-8 h-8 rounded-full bg-gradient-to-tr from-blue-500 to-purple-500 flex items-center justify-center text-xs font-bold text-white">AU</div>
+            <div>
+              <div id="start-user-name" class="text-xs font-semibold">Alex Mercer</div>
+              <div class="text-[10px] opacity-60">Local Administrator</div>
+            </div>
+          </div>
+          <button onclick="OS.openApp('settings'); OS.closePopovers();" class="p-2 rounded-xl hover:bg-white/10 transition" title="System Settings">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+        </div>
       </div>
-      <div class="app-content" id="appContent"></div>
-    </section>
 
-    <footer class="navigation">
-      <button aria-label="Recent apps" id="recentButton"><span class="recent-lines"></span></button>
-      <button aria-label="Home" id="homeButton"><span class="home-circle"></span></button>
-      <button aria-label="Back" id="navBack"><span class="back-chevron"></span></button>
-    </footer>
-  </main>
-  <script src="script.js"></script>
+      <!-- ==================== CONTROL CENTER / QUICK MODE SWITCHER ==================== -->
+      <div id="control-center" class="panel-pop panel-hidden glass-elevated absolute right-3 bottom-[66px] w-[320px] rounded-2xl p-4 z-[5500] shadow-2xl">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs font-semibold uppercase tracking-wider opacity-70">Device Form Factor</span>
+          <span id="cc-detected-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-medium">Auto: PC</span>
+        </div>
+
+        <!-- Instant Mode Switcher -->
+        <div class="grid grid-cols-3 gap-2 mb-4">
+          <button onclick="OS.setMode('pc')" id="cc-mode-pc" class="py-2.5 px-2 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 flex flex-col items-center gap-1 transition">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+            <span class="text-[11px] font-medium">PC</span>
+          </button>
+          <button onclick="OS.setMode('tablet')" id="cc-mode-tablet" class="py-2.5 px-2 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 flex flex-col items-center gap-1 transition">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2.5"/><circle cx="12" cy="18" r="1"/></svg>
+            <span class="text-[11px] font-medium">Tablet</span>
+          </button>
+          <button onclick="OS.setMode('phone')" id="cc-mode-phone" class="py-2.5 px-2 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 flex flex-col items-center gap-1 transition">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg>
+            <span class="text-[11px] font-medium">Phone</span>
+          </button>
+        </div>
+
+        <!-- Quick Toggles -->
+        <div class="grid grid-cols-2 gap-2 mb-3">
+          <button onclick="OS.toggleTheme()" id="cc-theme-btn" class="p-3 rounded-xl bg-white/10 hover:bg-white/15 flex items-center gap-2.5 text-left transition">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <div>
+              <div class="text-xs font-semibold" id="cc-theme-label">Dark Mode</div>
+              <div class="text-[10px] opacity-65">Tap to switch</div>
+            </div>
+          </button>
+          <button onclick="OS.toggleWifi()" id="cc-wifi-btn" class="p-3 rounded-xl bg-blue-600/30 border border-blue-400/30 flex items-center gap-2.5 text-left transition">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+            <div>
+              <div class="text-xs font-semibold">Wi-Fi</div>
+              <div class="text-[10px] opacity-75" id="cc-wifi-status">AuraNet 6E</div>
+            </div>
+          </button>
+        </div>
+
+        <!-- Brightness Slider -->
+        <div class="p-3 rounded-xl bg-white/5 border border-white/10">
+          <div class="flex justify-between text-[11px] mb-1.5">
+            <span class="opacity-75">Display Brightness</span>
+            <span id="cc-bright-val">100%</span>
+          </div>
+          <input type="range" min="45" max="100" value="100" oninput="OS.setBrightness(this.value)" class="w-full accent-blue-500 cursor-pointer" />
+        </div>
+      </div>
+
+      <!-- ==================== MOBILE APP SWITCHER OVERLAY ==================== -->
+      <div id="app-switcher-overlay" class="hidden absolute inset-0 z-[4800] bg-black/65 backdrop-blur-xl p-6 flex-col justify-between">
+        <div class="flex items-center justify-between pt-6">
+          <h3 class="text-base font-semibold text-white">Active Apps</h3>
+          <button onclick="OS.closeAllApps(); OS.toggleAppSwitcher(false);" class="text-xs px-3 py-1.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30">Clear All</button>
+        </div>
+        <div id="app-switcher-cards" class="flex gap-4 overflow-x-auto py-6 items-center"></div>
+        <button onclick="OS.toggleAppSwitcher(false)" class="mx-auto px-6 py-2 rounded-full bg-white/15 text-white text-xs font-medium">Close Switcher</button>
+      </div>
+
+      <!-- Brightness Dimmer Layer -->
+      <div id="brightness-overlay" class="fixed inset-0 bg-black pointer-events-none z-[8000] opacity-0 transition-opacity"></div>
+
+    </div>
+  </div>
+
+<script>
+/**
+ * AuraOS — Complete Single-File Adaptive Operating System
+ * Architecture:
+ *  - OS State & Persistence (localStorage)
+ *  - Adaptive Form Factor Engine (PC / Tablet / Phone auto-detect + seamless live switching)
+ *  - Unified Window Manager (Pointer drag/resize, z-index focus, spring open/minimize/close)
+ *  - Virtual File System (shared between File Manager, Notes, Terminal, Paint)
+ *  - 9 Self-Contained Working Applications
+ */
+
+const APPS = [
+  { id: 'files', name: 'Files', color: 'from-sky-400 to-blue-600', dock: true, icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>` },
+  { id: 'browser', name: 'Browser', color: 'from-indigo-400 to-purple-600', dock: true, icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>` },
+  { id: 'notes', name: 'Notes', color: 'from-amber-400 to-orange-500', dock: true, icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>` },
+  { id: 'terminal', name: 'Terminal', color: 'from-slate-700 to-slate-950', dock: true, icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>` },
+  { id: 'calculator', name: 'Calculator', color: 'from-emerald-400 to-teal-600', dock: false, icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="10" y2="11"/><line x1="14" y1="11" x2="16" y2="11"/><line x1="8" y1="15" x2="10" y2="15"/><line x1="14" y1="15" x2="16" y2="15"/></svg>` },
+  { id: 'music', name: 'Aura Music', color: 'from-pink-500 to-rose-600', dock: false, icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>` },
+  { id: 'paint', name: 'Sketch Studio', color: 'from-fuchsia-500 to-violet-600', dock: false, icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>` },
+  { id: 'arcade', name: 'Snake Arcade', color: 'from-lime-400 to-green-600', dock: false, icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="4"/><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><circle cx="15" cy="11" r="1" fill="white"/><circle cx="18" cy="13" r="1" fill="white"/></svg>` },
+  { id: 'settings', name: 'Settings', color: 'from-slate-500 to-zinc-700', dock: true, icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>` }
+];
+
+const DEFAULT_FS = {
+  '/': { type: 'dir', children: ['Documents', 'Pictures', 'Downloads', 'System'] },
+  '/Documents': { type: 'dir', children: ['Welcome.txt', 'Project_Plan.txt'] },
+  '/Documents/Welcome.txt': { type: 'file', content: 'Welcome to AuraOS!\n\nThis operating system automatically adapts between Desktop PC, Tablet, and Phone form factors.\nTry opening the Control Center in the taskbar/status bar to switch modes live!' },
+  '/Documents/Project_Plan.txt': { type: 'file', content: 'AuraOS Roadmap:\n1. Adaptive Multi-Device Shell [DONE]\n2. Web Audio Synthesizer [DONE]\n3. Virtual File System & Terminal [DONE]' },
+  '/Pictures': { type: 'dir', children: ['Aurora_Notes.txt'] },
+  '/Pictures/Aurora_Notes.txt': { type: 'file', content: 'Tip: Use Sketch Studio to draw artwork and export PNG snapshots.' },
+  '/Downloads': { type: 'dir', children: ['Release_Notes.txt'] },
+  '/Downloads/Release_Notes.txt': { type: 'file', content: 'AuraOS v2.6 Adaptive Edition\nZero external dependencies. Pure Web Standards.' },
+  '/System': { type: 'dir', children: ['kernel.cfg'] },
+  '/System/kernel.cfg': { type: 'file', content: 'KERNEL=AuraAdaptive-2.6\nGRAPHICS=GlassCompositor\nAUDIO=WebAudioSynth' }
+};
+
+const OS = {
+  state: {
+    setupComplete: false,
+    detectedMode: 'pc',
+    mode: 'pc',
+    theme: 'dark',
+    wallpaper: 'wp-aurora',
+    userName: 'Alex Mercer',
+    avatarGrad: 'from-blue-500 to-purple-500',
+    wifi: true,
+    brightness: 100,
+    fs: JSON.parse(JSON.stringify(DEFAULT_FS)),
+    notes: [
+      { id: 'n1', title: 'Welcome to AuraOS', body: 'Welcome to AuraOS! Switch between PC, Tablet, and Phone modes anytime via the Control Center.', updated: 'Just now' },
+      { id: 'n2', title: 'Shopping & Tasks', body: '- Test Terminal commands (neofetch, ls)\n- Try the Web Audio Lo-Fi Synthesizer\n- Play Snake Arcade', updated: 'Today' }
+    ]
+  },
+
+  windows: [],
+  zCounter: 1100,
+  oobeStep: 0,
+  audioCtx: null,
+  musicTimer: null,
+
+  /* -------------------- INITIALIZATION & DETECTION -------------------- */
+  init() {
+    this.loadState();
+    this.state.detectedMode = this.detectFormFactor();
+
+    // Update OOBE hardware badge
+    const resEl = document.getElementById('oobe-res');
+    if (resEl) resEl.textContent = `${window.innerWidth}×${window.innerHeight}`;
+    const recBadge = document.getElementById(`badge-rec-${this.state.detectedMode}`);
+    if (recBadge) recBadge.classList.remove('hidden');
+
+    document.getElementById('cc-detected-badge').textContent = `Auto: ${this.state.detectedMode.toUpperCase()}`;
+
+    if (!this.state.setupComplete) {
+      this.state.mode = this.state.detectedMode;
+    }
+
+    this.applyTheme(this.state.theme);
+    this.applyWallpaper(this.state.wallpaper);
+    this.applyProfileUI();
+    this.renderAppLaunchers();
+    this.setMode(this.state.mode, true);
+    this.startClock();
+    this.runBootSequence();
+
+    // Responsive listener if user has not manually locked a mode
+    window.addEventListener('resize', () => {
+      this.constrainWindowsToViewport();
+    });
+  },
+
+  detectFormFactor() {
+    const w = window.innerWidth;
+    const touch = navigator.maxTouchPoints > 0 || 'ontouchstart' in window;
+    if (w < 640) return 'phone';
+    if (w < 1024 && touch) return 'tablet';
+    return 'pc';
+  },
+
+  loadState() {
+    try {
+      const raw = localStorage.getItem('aura_os_state_v1');
+      if (raw) {
+        const saved = JSON.parse(raw);
+        this.state = { ...this.state, ...saved };
+        if (!this.state.fs || !this.state.fs['/']) {
+          this.state.fs = JSON.parse(JSON.stringify(DEFAULT_FS));
+        }
+      }
+    } catch (e) {
+      console.warn('State load fallback:', e);
+    }
+  },
+
+  saveState() {
+    try {
+      localStorage.setItem('aura_os_state_v1', JSON.stringify(this.state));
+    } catch (e) {
+      console.warn('State save warning:', e);
+    }
+  },
+
+  runBootSequence() {
+    const bar = document.getElementById('boot-bar');
+    const status = document.getElementById('boot-status');
+    const bootScreen = document.getElementById('boot-screen');
+
+    const steps = [
+      { pct: 35, text: `Detected ${this.state.detectedMode.toUpperCase()} environment...` },
+      { pct: 70, text: 'Mounting virtual file system & compositor...' },
+      { pct: 100, text: 'Ready.' }
+    ];
+
+    steps.forEach((s, idx) => {
+      setTimeout(() => {
+        bar.style.width = s.pct + '%';
+        status.textContent = s.text;
+      }, (idx + 1) * 320);
+    });
+
+    setTimeout(() => {
+      bootScreen.style.opacity = '0';
+      setTimeout(() => {
+        bootScreen.style.display = 'none';
+        if (!this.state.setupComplete) {
+          this.showOOBE();
+        } else {
+          this.toast(`Welcome back, ${this.state.userName} (${this.state.mode.toUpperCase()} Mode)`);
+        }
+      }, 650);
+    }, 1250);
+  },
+
+  /* -------------------- OOBE SETUP WIZARD -------------------- */
+  showOOBE() {
+    const oobe = document.getElementById('oobe-screen');
+    oobe.classList.remove('hidden');
+    oobe.classList.add('flex');
+    this.selectOOBEMode(this.state.mode);
+  },
+
+  selectOOBEMode(mode) {
+    this.state.mode = mode;
+    ['pc', 'tablet', 'phone'].forEach(m => {
+      const card = document.getElementById(`oobe-mode-${m}`);
+      if (m === mode) {
+        card.classList.add('border-blue-500', 'bg-blue-500/15');
+        card.classList.remove('border-white/10', 'bg-white/5');
+      } else {
+        card.classList.remove('border-blue-500', 'bg-blue-500/15');
+        card.classList.add('border-white/10', 'bg-white/5');
+      }
+    });
+    this.setMode(mode, true);
+  },
+
+  nextOOBEStep(step) {
+    this.oobeStep = step;
+    for (let i = 0; i <= 3; i++) {
+      const el = document.getElementById(`oobe-step-${i}`);
+      const dot = document.getElementById(`oobe-dot-${i}`);
+      if (i === step) {
+        el.classList.remove('hidden');
+        dot.classList.add('bg-blue-500', 'w-5');
+        dot.classList.remove('bg-slate-600', 'w-2.5');
+      } else {
+        el.classList.add('hidden');
+        dot.classList.remove('bg-blue-500', 'w-5');
+        dot.classList.add('bg-slate-600', 'w-2.5');
+      }
+    }
+    if (step === 3) {
+      setTimeout(() => this.finishOOBE(false), 1100);
+    }
+  },
+
+  previewProfile() {
+    const val = document.getElementById('oobe-username-input').value.trim() || 'User';
+    this.state.userName = val;
+    const initials = val.split(' ').map(p => p[0]).join('').slice(0, 2).toUpperCase() || 'U';
+    document.getElementById('oobe-avatar-preview').textContent = initials;
+  },
+
+  setAvatarGradient(grad) {
+    this.state.avatarGrad = grad;
+    const prev = document.getElementById('oobe-avatar-preview');
+    prev.className = `w-20 h-20 rounded-full bg-gradient-to-tr ${grad} flex items-center justify-center text-2xl font-bold text-white shadow-xl shrink-0`;
+    this.applyProfileUI();
+  },
+
+  finishOOBE(skipped) {
+    if (!skipped) {
+      const input = document.getElementById('oobe-username-input');
+      if (input && input.value.trim()) this.state.userName = input.value.trim();
+    }
+    this.state.setupComplete = true;
+    this.applyProfileUI();
+    this.saveState();
+    const oobe = document.getElementById('oobe-screen');
+    oobe.style.opacity = '0';
+    oobe.style.transition = 'opacity 0.4s ease';
+    setTimeout(() => {
+      oobe.classList.add('hidden');
+      oobe.classList.remove('flex');
+      this.toast(`AuraOS ready in ${this.state.mode.toUpperCase()} Mode`);
+    }, 400);
+  },
+
+  resetOS() {
+    localStorage.removeItem('aura_os_state_v1');
+    location.reload();
+  },
+
+  /* -------------------- ADAPTIVE FORM FACTOR SWITCHING -------------------- */
+  setMode(mode, silent = false) {
+    this.state.mode = mode;
+    document.body.classList.remove('mode-pc', 'mode-tablet', 'mode-phone');
+    document.body.classList.add(`mode-${mode}`);
+
+    const pcDesktop = document.getElementById('pc-desktop-icons');
+    const pcTaskbar = document.getElementById('pc-taskbar');
+    const mobileBar = document.getElementById('mobile-status-bar');
+    const phoneNotch = document.getElementById('phone-notch');
+    const tabletHome = document.getElementById('tablet-home-screen');
+    const tabletDock = document.getElementById('tablet-dock-wrapper');
+    const phoneHome = document.getElementById('phone-home-screen');
+    const phoneDock = document.getElementById('phone-dock-wrapper');
+    const cc = document.getElementById('control-center');
+
+    // Reset visibility
+    pcDesktop.classList.add('hidden');
+    pcTaskbar.classList.add('hidden');
+    mobileBar.classList.add('hidden');
+    mobileBar.classList.remove('flex');
+    phoneNotch.classList.add('hidden');
+    phoneNotch.classList.remove('flex');
+    tabletHome.classList.add('hidden');
+    tabletHome.classList.remove('flex');
+    tabletDock.classList.add('hidden');
+    tabletDock.classList.remove('flex');
+    phoneHome.classList.add('hidden');
+    phoneHome.classList.remove('flex');
+    phoneDock.classList.add('hidden');
+    phoneDock.classList.remove('flex');
+
+    if (mode === 'pc') {
+      pcDesktop.classList.remove('hidden');
+      pcTaskbar.classList.remove('hidden');
+      cc.style.top = 'auto';
+      cc.style.bottom = '66px';
+    } else if (mode === 'tablet') {
+      mobileBar.classList.remove('hidden');
+      mobileBar.classList.add('flex');
+      document.getElementById('mobile-mode-pill').textContent = 'Tablet OS';
+      tabletHome.classList.remove('hidden');
+      tabletHome.classList.add('flex');
+      tabletDock.classList.remove('hidden');
+      tabletDock.classList.add('flex');
+      cc.style.bottom = 'auto';
+      cc.style.top = '42px';
+    } else if (mode === 'phone') {
+      mobileBar.classList.remove('hidden');
+      mobileBar.classList.add('flex');
+      phoneNotch.classList.remove('hidden');
+      phoneNotch.classList.add('flex');
+      document.getElementById('mobile-mode-pill').textContent = 'Phone';
+      phoneHome.classList.remove('hidden');
+      phoneHome.classList.add('flex');
+      phoneDock.classList.remove('hidden');
+      phoneDock.classList.add('flex');
+      cc.style.bottom = 'auto';
+      cc.style.top = '42px';
+    }
+
+    // Highlight active mode button in Control Center
+    ['pc', 'tablet', 'phone'].forEach(m => {
+      const btn = document.getElementById(`cc-mode-${m}`);
+      if (btn) {
+        if (m === mode) {
+          btn.classList.add('bg-blue-600/35', 'border-blue-400/50', 'text-blue-200');
+          btn.classList.remove('bg-white/5', 'border-white/10');
+        } else {
+          btn.classList.remove('bg-blue-600/35', 'border-blue-400/50', 'text-blue-200');
+          btn.classList.add('bg-white/5', 'border-white/10');
+        }
+      }
+    });
+
+    // Un-minimize top window on mobile if active
+    if (mode !== 'pc' && this.windows.length > 0) {
+      const topWin = this.windows[this.windows.length - 1];
+      if (!topWin.minimized) {
+        this.focusWindow(topWin.id);
+      }
+    }
+
+    this.updateTaskbar();
+    this.saveState();
+    if (!silent) {
+      this.closePopovers();
+      this.toast(`Switched to ${mode.toUpperCase()} Mode`);
+    }
+  },
+
+  /* -------------------- THEME, WALLPAPER & PROFILE -------------------- */
+  setTheme(theme) {
+    this.state.theme = theme;
+    this.applyTheme(theme);
+    this.saveState();
+  },
+
+  toggleTheme() {
+    this.setTheme(this.state.theme === 'dark' ? 'light' : 'dark');
+  },
+
+  applyTheme(theme) {
+    if (theme === 'light') {
+      document.body.classList.add('light-theme');
+      document.getElementById('cc-theme-label').textContent = 'Light Mode';
+    } else {
+      document.body.classList.remove('light-theme');
+      document.getElementById('cc-theme-label').textContent = 'Dark Mode';
+    }
+  },
+
+  setWallpaper(wp) {
+    this.state.wallpaper = wp;
+    this.applyWallpaper(wp);
+    this.saveState();
+  },
+
+  applyWallpaper(wp) {
+    const vp = document.getElementById('os-viewport');
+    vp.classList.remove('wp-aurora', 'wp-sunset', 'wp-ocean', 'wp-emerald', 'wp-daylight');
+    vp.classList.add(wp);
+  },
+
+  applyProfileUI() {
+    const initials = this.state.userName.split(' ').map(p => p[0]).join('').slice(0, 2).toUpperCase() || 'U';
+    const av = document.getElementById('start-user-avatar');
+    const nm = document.getElementById('start-user-name');
+    if (av) {
+      av.textContent = initials;
+      av.className = `w-8 h-8 rounded-full bg-gradient-to-tr ${this.state.avatarGrad} flex items-center justify-center text-xs font-bold text-white`;
+    }
+    if (nm) nm.textContent = this.state.userName;
+    const notePreview = document.getElementById('tablet-widget-note');
+    if (notePreview && this.state.notes.length > 0) {
+      notePreview.textContent = this.state.notes[0].body;
+    }
+  },
+
+  toggleWifi() {
+    this.state.wifi = !this.state.wifi;
+    const btn = document.getElementById('cc-wifi-btn');
+    const st = document.getElementById('cc-wifi-status');
+    if (this.state.wifi) {
+      btn.classList.add('bg-blue-600/30', 'border-blue-400/30');
+      btn.classList.remove('bg-white/5', 'border-white/10');
+      st.textContent = 'AuraNet 6E';
+    } else {
+      btn.classList.remove('bg-blue-600/30', 'border-blue-400/30');
+      btn.classList.add('bg-white/5', 'border-white/10');
+      st.textContent = 'Disconnected';
+    }
+  },
+
+  setBrightness(val) {
+    this.state.brightness = val;
+    document.getElementById('cc-bright-val').textContent = `${val}%`;
+    const overlay = document.getElementById('brightness-overlay');
+    overlay.style.opacity = ((100 - val) / 100) * 0.65;
+  },
+
+  /* -------------------- CLOCK & TOASTS -------------------- */
+  startClock() {
+    const update = () => {
+      const now = new Date();
+      const time24 = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+      const time12 = now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+      const dateShort = now.toLocaleDateString([], { month: '2-digit', day: '2-digit', year: 'numeric' });
+      const dateLong = now.toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric' });
+
+      document.getElementById('pc-clock-time').textContent = time12;
+      document.getElementById('pc-clock-date').textContent = dateShort;
+      document.getElementById('mobile-clock').textContent = time24;
+      document.getElementById('tablet-widget-time').textContent = time24;
+      document.getElementById('tablet-widget-date').textContent = dateLong;
+      document.getElementById('phone-widget-time').textContent = time24;
+      document.getElementById('phone-widget-date').textContent = dateLong.toUpperCase();
+    };
+    update();
+    setInterval(update, 1000);
+  },
+
+  toast(msg) {
+    const area = document.getElementById('os-toast-area');
+    const el = document.createElement('div');
+    el.className = 'os-toast glass-elevated px-4 py-2 rounded-full text-xs font-medium shadow-xl border border-white/15 flex items-center gap-2';
+    el.innerHTML = `<span class="w-2 h-2 rounded-full bg-sky-400"></span><span>${msg}</span>`;
+    area.appendChild(el);
+    setTimeout(() => {
+      el.style.opacity = '0';
+      el.style.transition = 'opacity 0.3s ease';
+      setTimeout(() => el.remove(), 300);
+    }, 2600);
+  },
+
+  /* -------------------- LAUNCHERS, DOCKS & POPOVERS -------------------- */
+  renderAppLaunchers() {
+    const pcDesktop = document.getElementById('pc-desktop-icons');
+    const startGrid = document.getElementById('start-apps-grid');
+    const tabletGrid = document.getElementById('tablet-app-grid');
+    const tabletDock = document.getElementById('tablet-dock');
+    const phoneGrid = document.getElementById('phone-app-grid');
+    const phoneDock = document.getElementById('phone-dock');
+
+    pcDesktop.innerHTML = '';
+    startGrid.innerHTML = '';
+    tabletGrid.innerHTML = '';
+    tabletDock.innerHTML = '';
+    phoneGrid.innerHTML = '';
+    phoneDock.innerHTML = '';
+
+    APPS.forEach(app => {
+      // 1. PC Desktop Icon
+      const dIcon = document.createElement('button');
+      dIcon.className = 'app-tile flex flex-col items-center gap-1.5 p-2.5 rounded-2xl hover:bg-white/10 w-24 text-center group';
+      dIcon.onclick = () => this.openApp(app.id);
+      dIcon.innerHTML = `
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br ${app.color} flex items-center justify-center shadow-lg group-hover:shadow-xl transition">
+          ${app.icon}
+        </div>
+        <span class="text-xs font-medium text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.85)] leading-tight">${app.name}</span>
+      `;
+      pcDesktop.appendChild(dIcon);
+
+      // 2. Start Menu Icon
+      const sIcon = document.createElement('button');
+      sIcon.className = 'start-app-item app-tile flex flex-col items-center gap-1.5 p-2.5 rounded-xl hover:bg-white/10 text-center';
+      sIcon.dataset.name = app.name.toLowerCase();
+      sIcon.onclick = () => { this.openApp(app.id); this.closePopovers(); };
+      sIcon.innerHTML = `
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br ${app.color} flex items-center justify-center shadow">
+          ${app.icon}
+        </div>
+        <span class="text-[11px] font-medium truncate w-full">${app.name}</span>
+      `;
+      startGrid.appendChild(sIcon);
+
+      // 3. Tablet Home Grid
+      const tIcon = document.createElement('button');
+      tIcon.className = 'app-tile flex flex-col items-center gap-2 text-center';
+      tIcon.onclick = () => this.openApp(app.id);
+      tIcon.innerHTML = `
+        <div class="w-16 h-16 rounded-[20px] bg-gradient-to-br ${app.color} flex items-center justify-center shadow-xl">
+          ${app.icon}
+        </div>
+        <span class="text-xs font-medium text-white drop-shadow">${app.name}</span>
+      `;
+      tabletGrid.appendChild(tIcon);
+
+      // 4. Phone Home Grid
+      const pIcon = document.createElement('button');
+      pIcon.className = 'app-tile flex flex-col items-center gap-1.5 text-center';
+      pIcon.onclick = () => this.openApp(app.id);
+      pIcon.innerHTML = `
+        <div class="w-14 h-14 rounded-[18px] bg-gradient-to-br ${app.color} flex items-center justify-center shadow-lg">
+          ${app.icon}
+        </div>
+        <span class="text-[11px] font-medium text-white drop-shadow truncate w-16">${app.name}</span>
+      `;
+      phoneGrid.appendChild(pIcon);
+
+      // 5. Tablet & Phone Docks (pinned apps)
+      if (app.dock) {
+        const tdBtn = document.createElement('button');
+        tdBtn.className = 'app-tile relative w-12 h-12 rounded-2xl bg-gradient-to-br ' + app.color + ' flex items-center justify-center shadow-lg';
+        tdBtn.title = app.name;
+        tdBtn.onclick = () => this.openApp(app.id);
+        tdBtn.innerHTML = app.icon;
+        tabletDock.appendChild(tdBtn);
+
+        const pdBtn = document.createElement('button');
+        pdBtn.className = 'app-tile relative w-12 h-12 rounded-2xl bg-gradient-to-br ' + app.color + ' flex items-center justify-center shadow-lg';
+        pdBtn.title = app.name;
+        pdBtn.onclick = () => this.openApp(app.id);
+        pdBtn.innerHTML = app.icon;
+        phoneDock.appendChild(pdBtn);
+      }
+    });
+
+    this.updateTaskbar();
+  },
+
+  filterStartApps(query) {
+    const q = query.toLowerCase().trim();
+    document.querySelectorAll('.start-app-item').forEach(el => {
+      el.style.display = el.dataset.name.includes(q) ? 'flex' : 'none';
+    });
+  },
+
+  toggleStartMenu() {
+    const menu = document.getElementById('pc-start-menu');
+    const cc = document.getElementById('control-center');
+    cc.classList.add('panel-hidden');
+    menu.classList.toggle('panel-hidden');
+    if (!menu.classList.contains('panel-hidden')) {
+      const inp = document.getElementById('start-search-input');
+      inp.value = '';
+      this.filterStartApps('');
+      setTimeout(() => inp.focus(), 50);
+    }
+  },
+
+  toggleControlCenter() {
+    const cc = document.getElementById('control-center');
+    const menu = document.getElementById('pc-start-menu');
+    menu.classList.add('panel-hidden');
+    cc.classList.toggle('panel-hidden');
+  },
+
+  closePopovers() {
+    document.getElementById('pc-start-menu').classList.add('panel-hidden');
+    document.getElementById('control-center').classList.add('panel-hidden');
+  },
+
+  handleDesktopClick(e) {
+    if (e.target.id === 'desktop-surface' || e.target.id === 'pc-desktop-icons') {
+      this.closePopovers();
+    }
+  },
+
+  /* -------------------- WINDOW MANAGER (OPEN / FOCUS / DRAG / RESIZE / CLOSE) -------------------- */
+  openApp(appId, params = {}) {
+    this.closePopovers();
+    this.toggleAppSwitcher(false);
+
+    const app = APPS.find(a => a.id === appId);
+    if (!app) return;
+
+    // Check if single-instance app already open
+    const existing = this.windows.find(w => w.appId === appId);
+    if (existing) {
+      if (existing.minimized) {
+        existing.minimized = false;
+        existing.el.classList.remove('win-minimized');
+      }
+      this.focusWindow(existing.id);
+      if (params.filePath && appId === 'notes') {
+        Apps.notes.openFileFromFS(existing.id, params.filePath);
+      }
+      return;
+    }
+
+    const winId = 'win-' + Date.now() + '-' + Math.floor(Math.random() * 1000);
+    const layer = document.getElementById('windows-layer');
+
+    // Cascade default PC window geometry
+    const offset = (this.windows.length % 6) * 28;
+    const defaultW = Math.min(760, window.innerWidth - 40);
+    const defaultH = Math.min(520, window.innerHeight - 100);
+    const left = Math.max(20, Math.min(90 + offset, window.innerWidth - defaultW - 20));
+    const top = Math.max(20, Math.min(48 + offset, window.innerHeight - defaultH - 70));
+
+    const winEl = document.createElement('section');
+    winEl.id = winId;
+    winEl.className = 'os-window pointer-events-auto win-opening';
+    winEl.style.left = `${left}px`;
+    winEl.style.top = `${top}px`;
+    winEl.style.width = `${defaultW}px`;
+    winEl.style.height = `${defaultH}px`;
+    winEl.style.zIndex = ++this.zCounter;
+
+    winEl.innerHTML = `
+      <div class="win-titlebar h-11 px-3.5 flex items-center justify-between border-b border-white/10 shrink-0 cursor-grab active:cursor-grabbing" style="background: var(--win-header);">
+        <div class="flex items-center gap-2.5 pointer-events-none">
+          <div class="w-6 h-6 rounded-lg bg-gradient-to-br ${app.color} flex items-center justify-center scale-90">
+            ${app.icon}
+          </div>
+          <span class="text-xs font-semibold tracking-tight">${app.name}</span>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <!-- Tablet Split Toggle -->
+          <button onclick="OS.toggleTabletSplit('${winId}')" class="hidden tablet-only-btn px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] font-medium transition" title="Toggle Split View">
+            Split
+          </button>
+          <!-- Minimize -->
+          <button onclick="OS.minimizeWindow('${winId}')" class="w-7 h-7 rounded-lg hover:bg-white/15 flex items-center justify-center transition" title="Minimize">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </button>
+          <!-- Maximize (PC) -->
+          <button onclick="OS.toggleMaximizeWindow('${winId}')" class="pc-only-btn w-7 h-7 rounded-lg hover:bg-white/15 flex items-center justify-center transition" title="Maximize">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>
+          </button>
+          <!-- Close -->
+          <button onclick="OS.closeWindow('${winId}')" class="w-7 h-7 rounded-lg hover:bg-rose-500 hover:text-white flex items-center justify-center transition" title="Close">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="win-body flex-1 overflow-hidden relative flex flex-col"></div>
+      <div class="resize-handle" title="Resize"></div>
+    `;
+
+    layer.appendChild(winEl);
+
+    const winObj = {
+      id: winId,
+      appId,
+      name: app.name,
+      el: winEl,
+      minimized: false,
+      maximized: false,
+      splitState: 0
+    };
+    this.windows.push(winObj);
+
+    // Mount App Content
+    const bodyEl = winEl.querySelector('.win-body');
+    if (Apps[appId] && Apps[appId].mount) {
+      Apps[appId].mount(bodyEl, winId, params);
+    }
+
+    // Bind Focus, Drag, and Resize
+    winEl.addEventListener('pointerdown', () => this.focusWindow(winId));
+    this.bindWindowDrag(winObj);
+    this.bindWindowResize(winObj);
+
+    // Trigger Spring Open Animation
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        winEl.classList.remove('win-opening');
+      });
+    });
+
+    this.focusWindow(winId);
+    this.updateTaskbar();
+  },
+
+  focusWindow(winId) {
+    const win = this.windows.find(w => w.id === winId);
+    if (!win) return;
+    win.el.style.zIndex = ++this.zCounter;
+    // Move to end of windows array to track MRU
+    this.windows = this.windows.filter(w => w.id !== winId);
+    this.windows.push(win);
+    this.updateTaskbar();
+  },
+
+  minimizeWindow(winId) {
+    const win = this.windows.find(w => w.id === winId);
+    if (!win) return;
+    win.minimized = true;
+    win.el.classList.add('win-minimized');
+    this.updateTaskbar();
+  },
+
+  toggleMaximizeWindow(winId) {
+    const win = this.windows.find(w => w.id === winId);
+    if (!win || this.state.mode !== 'pc') return;
+    win.maximized = !win.maximized;
+    win.el.classList.toggle('maximized', win.maximized);
+  },
+
+  toggleTabletSplit(winId) {
+    const win = this.windows.find(w => w.id === winId);
+    if (!win) return;
+    win.splitState = (win.splitState + 1) % 3;
+    win.el.classList.remove('tablet-split-left', 'tablet-split-right');
+    if (win.splitState === 1) win.el.classList.add('tablet-split-left');
+    if (win.splitState === 2) win.el.classList.add('tablet-split-right');
+  },
+
+  closeWindow(winId) {
+    const idx = this.windows.findIndex(w => w.id === winId);
+    if (idx === -1) return;
+    const win = this.windows[idx];
+
+    if (Apps[win.appId] && Apps[win.appId].unmount) {
+      Apps[win.appId].unmount(winId);
+    }
+
+    win.el.classList.add('win-closing');
+    this.windows.splice(idx, 1);
+    this.updateTaskbar();
+
+    setTimeout(() => {
+      if (win.el && win.el.parentNode) win.el.remove();
+    }, 300);
+  },
+
+  closeAllApps() {
+    [...this.windows].forEach(w => this.closeWindow(w.id));
+  },
+
+  goHome() {
+    this.closePopovers();
+    this.toggleAppSwitcher(false);
+    this.windows.forEach(w => {
+      if (!w.minimized) {
+        w.minimized = true;
+        w.el.classList.add('win-minimized');
+      }
+    });
+    this.updateTaskbar();
+  },
+
+  toggleAppSwitcher(forceState) {
+    const overlay = document.getElementById('app-switcher-overlay');
+    const shouldShow = typeof forceState === 'boolean' ? forceState : overlay.classList.contains('hidden');
+
+    if (!shouldShow) {
+      overlay.classList.add('hidden');
+      overlay.classList.remove('flex');
+      return;
+    }
+
+    const cards = document.getElementById('app-switcher-cards');
+    cards.innerHTML = '';
+
+    if (this.windows.length === 0) {
+      cards.innerHTML = `<div class="text-slate-400 text-sm mx-auto">No active applications</div>`;
+    } else {
+      this.windows.forEach(w => {
+        const app = APPS.find(a => a.id === w.appId);
+        const card = document.createElement('div');
+        card.className = 'shrink-0 w-52 h-72 rounded-3xl glass-elevated p-4 flex flex-col justify-between border border-white/20 shadow-2xl cursor-pointer hover:scale-105 transition';
+        card.onclick = () => {
+          w.minimized = false;
+          w.el.classList.remove('win-minimized');
+          this.focusWindow(w.id);
+          this.toggleAppSwitcher(false);
+        };
+        card.innerHTML = `
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <div class="w-7 h-7 rounded-xl bg-gradient-to-br ${app.color} flex items-center justify-center scale-75">${app.icon}</div>
+              <span class="text-xs font-semibold text-white">${app.name}</span>
+            </div>
+            <button onclick="event.stopPropagation(); OS.closeWindow('${w.id}'); OS.toggleAppSwitcher(true);" class="w-6 h-6 rounded-full bg-white/10 hover:bg-rose-500 text-white flex items-center justify-center text-xs">✕</button>
+          </div>
+          <div class="my-auto mx-auto w-16 h-16 rounded-2xl bg-gradient-to-br ${app.color} flex items-center justify-center shadow-lg">
+            ${app.icon}
+          </div>
+          <div class="text-[11px] text-center text-slate-300">Tap to resume</div>
+        `;
+        cards.appendChild(card);
+      });
+    }
+
+    overlay.classList.remove('hidden');
+    overlay.classList.add('flex');
+  },
+
+  updateTaskbar() {
+    const bar = document.getElementById('pc-taskbar-apps');
+    if (!bar) return;
+    bar.innerHTML = '';
+
+    // Show pinned apps + any open non-pinned apps
+    const shownIds = new Set(APPS.filter(a => a.dock).map(a => a.id));
+    this.windows.forEach(w => shownIds.add(w.appId));
+
+    const topWin = this.windows.length > 0 ? this.windows[this.windows.length - 1] : null;
+
+    shownIds.forEach(appId => {
+      const app = APPS.find(a => a.id === appId);
+      const openWin = this.windows.find(w => w.appId === appId);
+      const isFocused = openWin && topWin && topWin.id === openWin.id && !openWin.minimized;
+
+      const btn = document.createElement('button');
+      btn.className = `relative flex items-center gap-2 px-2.5 py-1.5 rounded-xl transition ${isFocused ? 'bg-white/15 shadow-inner' : 'hover:bg-white/10'}`;
+      btn.title = app.name;
+      btn.onclick = () => {
+        if (!openWin) {
+          this.openApp(appId);
+        } else if (isFocused) {
+          this.minimizeWindow(openWin.id);
+        } else {
+          openWin.minimized = false;
+          openWin.el.classList.remove('win-minimized');
+          this.focusWindow(openWin.id);
+        }
+      };
+
+      btn.innerHTML = `
+        <div class="w-7 h-7 rounded-lg bg-gradient-to-br ${app.color} flex items-center justify-center scale-90">
+          ${app.icon}
+        </div>
+        <span class="hidden lg:inline text-xs font-medium">${app.name}</span>
+        ${openWin ? `<span class="absolute bottom-0.5 left-1/2 -translate-x-1/2 ${isFocused ? 'w-4 bg-sky-400' : 'w-1.5 bg-white/60'} h-1 rounded-full transition-all"></span>` : ''}
+      `;
+      bar.appendChild(btn);
+    });
+  },
+
+  bindWindowDrag(winObj) {
+    const titlebar = winObj.el.querySelector('.win-titlebar');
+    let startX = 0, startY = 0, origLeft = 0, origTop = 0, dragging = false;
+
+    const onPointerDown = (e) => {
+      if (this.state.mode !== 'pc' || winObj.maximized) return;
+      if (e.target.closest('button')) return;
+      dragging = true;
+      winObj.el.classList.add('dragging');
+      startX = e.clientX;
+      startY = e.clientY;
+      origLeft = winObj.el.offsetLeft;
+      origTop = winObj.el.offsetTop;
+      titlebar.setPointerCapture(e.pointerId);
+    };
+
+    const onPointerMove = (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+      const newLeft = Math.max(-winObj.el.offsetWidth + 100, Math.min(window.innerWidth - 100, origLeft + dx));
+      const newTop = Math.max(0, Math.min(window.innerHeight - 90, origTop + dy));
+      winObj.el.style.left = `${newLeft}px`;
+      winObj.el.style.top = `${newTop}px`;
+    };
+
+    const onPointerUp = (e) => {
+      if (!dragging) return;
+      dragging = false;
+      winObj.el.classList.remove('dragging');
+      try { titlebar.releasePointerCapture(e.pointerId); } catch (_) {}
+    };
+
+    titlebar.addEventListener('pointerdown', onPointerDown);
+    titlebar.addEventListener('pointermove', onPointerMove);
+    titlebar.addEventListener('pointerup', onPointerUp);
+    titlebar.addEventListener('dblclick', (e) => {
+      if (!e.target.closest('button')) this.toggleMaximizeWindow(winObj.id);
+    });
+  },
+
+  bindWindowResize(winObj) {
+    const handle = winObj.el.querySelector('.resize-handle');
+    let startX = 0, startY = 0, origW = 0, origH = 0, resizing = false;
+
+    handle.addEventListener('pointerdown', (e) => {
+      if (this.state.mode !== 'pc' || winObj.maximized) return;
+      e.stopPropagation();
+      resizing = true;
+      winObj.el.classList.add('resizing');
+      startX = e.clientX;
+      startY = e.clientY;
+      origW = winObj.el.offsetWidth;
+      origH = winObj.el.offsetHeight;
+      handle.setPointerCapture(e.pointerId);
+    });
+
+    handle.addEventListener('pointermove', (e) => {
+      if (!resizing) return;
+      const newW = Math.max(320, Math.min(window.innerWidth - winObj.el.offsetLeft, origW + (e.clientX - startX)));
+      const newH = Math.max(260, Math.min(window.innerHeight - winObj.el.offsetTop - 56, origH + (e.clientY - startY)));
+      winObj.el.style.width = `${newW}px`;
+      winObj.el.style.height = `${newH}px`;
+    });
+
+    handle.addEventListener('pointerup', (e) => {
+      if (!resizing) return;
+      resizing = false;
+      winObj.el.classList.remove('resizing');
+      try { handle.releasePointerCapture(e.pointerId); } catch (_) {}
+    });
+  },
+
+  constrainWindowsToViewport() {
+    if (this.state.mode !== 'pc') return;
+    this.windows.forEach(w => {
+      if (w.maximized) return;
+      const maxW = window.innerWidth - 24;
+      const maxH = window.innerHeight - 76;
+      if (w.el.offsetWidth > maxW) w.el.style.width = `${maxW}px`;
+      if (w.el.offsetHeight > maxH) w.el.style.height = `${maxH}px`;
+      if (w.el.offsetLeft + w.el.offsetWidth > window.innerWidth) {
+        w.el.style.left = `${Math.max(10, window.innerWidth - w.el.offsetWidth - 10)}px`;
+      }
+    });
+  }
+};
+
+/* ============================================================================
+   BUILT-IN APPLICATIONS
+   ============================================================================ */
+const Apps = {
+  /* -------------------- 1. FILE MANAGER -------------------- */
+  files: {
+    currentPath: '/',
+    mount(container) {
+      this.currentPath = '/';
+      this.render(container);
+    },
+    render(container) {
+      const fs = OS.state.fs;
+      const dir = fs[this.currentPath] || fs['/'];
+      const items = dir.children || [];
+
+      container.innerHTML = `
+        <div class="flex flex-col h-full text-sm">
+          <!-- Toolbar -->
+          <div class="px-3.5 py-2.5 border-b border-white/10 flex flex-wrap items-center justify-between gap-2 bg-black/15">
+            <div class="flex items-center gap-1.5">
+              <button id="fm-up-btn" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-medium disabled:opacity-40" ${this.currentPath === '/' ? 'disabled' : ''}>← Back</button>
+              <span class="font-mono-code text-xs px-2.5 py-1 rounded-lg bg-black/25 border border-white/10">${this.currentPath}</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="fm-new-folder" class="px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-400/30 text-xs font-medium">+ Folder</button>
+              <button id="fm-new-file" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-400/30 text-xs font-medium">+ Text File</button>
+            </div>
+          </div>
+
+          <!-- Content Area -->
+          <div class="flex-1 overflow-y-auto p-4 grid grid-cols-2 sm:grid-cols-4 gap-3 content-start" id="fm-grid"></div>
+        </div>
+      `;
+
+      const grid = container.querySelector('#fm-grid');
+      if (items.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center opacity-50 py-12 text-xs">This folder is empty</div>`;
+      } else {
+        items.forEach(name => {
+          const fullPath = this.currentPath === '/' ? `/${name}` : `${this.currentPath}/${name}`;
+          const node = fs[fullPath];
+          const isDir = node && node.type === 'dir';
+
+          const card = document.createElement('div');
+          card.className = 'group relative p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 flex flex-col items-center text-center cursor-pointer transition';
+          card.innerHTML = `
+            <div class="mb-2 ${isDir ? 'text-sky-400' : 'text-amber-300'}">
+              ${isDir
+                ? `<svg width="36" height="36" viewBox="0 0 24 24" fill="currentColor" fill-opacity="0.25" stroke="currentColor" stroke-width="1.8"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>`
+                : `<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>`
+              }
+            </div>
+            <div class="text-xs font-medium truncate w-full">${name}</div>
+            <button data-del="${name}" class="opacity-0 group-hover:opacity-100 absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-rose-500/80 text-white text-[11px] flex items-center justify-center transition" title="Delete">✕</button>
+          `;
+
+          card.onclick = (e) => {
+            if (e.target.dataset.del) {
+              this.deleteItem(name, container);
+              return;
+            }
+            if (isDir) {
+              this.currentPath = fullPath;
+              this.render(container);
+            } else {
+              OS.openApp('notes', { filePath: fullPath });
+            }
+          };
+          grid.appendChild(card);
+        });
+      }
+
+      container.querySelector('#fm-up-btn').onclick = () => {
+        if (this.currentPath === '/') return;
+        const parts = this.currentPath.split('/').filter(Boolean);
+        parts.pop();
+        this.currentPath = '/' + parts.join('/');
+        this.render(container);
+      };
+
+      container.querySelector('#fm-new-folder').onclick = () => {
+        const name = `Folder_${Math.floor(10 + Math.random() * 89)}`;
+        const fullPath = this.currentPath === '/' ? `/${name}` : `${this.currentPath}/${name}`;
+        if (!fs[fullPath]) {
+          fs[fullPath] = { type: 'dir', children: [] };
+          fs[this.currentPath].children.push(name);
+          OS.saveState();
+          this.render(container);
+          OS.toast(`Created ${name}`);
+        }
+      };
+
+      container.querySelector('#fm-new-file').onclick = () => {
+        const name = `Note_${Math.floor(10 + Math.random() * 89)}.txt`;
+        const fullPath = this.currentPath === '/' ? `/${name}` : `${this.currentPath}/${name}`;
+        if (!fs[fullPath]) {
+          fs[fullPath] = { type: 'file', content: `New text document created in ${this.currentPath}.` };
+          fs[this.currentPath].children.push(name);
+          OS.saveState();
+          this.render(container);
+          OS.toast(`Created ${name}`);
+        }
+      };
+    },
+
+    deleteItem(name, container) {
+      const fs = OS.state.fs;
+      const fullPath = this.currentPath === '/' ? `/${name}` : `${this.currentPath}/${name}`;
+      if (fullPath === '/System') {
+        OS.toast('Cannot delete protected System directory');
+        return;
+      }
+      fs[this.currentPath].children = fs[this.currentPath].children.filter(c => c !== name);
+      delete fs[fullPath];
+      OS.saveState();
+      this.render(container);
+      OS.toast(`Deleted ${name}`);
+    }
+  },
+
+  /* -------------------- 2. NOTES / TEXT EDITOR -------------------- */
+  notes: {
+    activeNoteId: null,
+    activeFsPath: null,
+    instances: {},
+
+    mount(container, winId, params) {
+      this.instances[winId] = container;
+      if (params && params.filePath) {
+        this.openFileFromFS(winId, params.filePath);
+      } else {
+        this.activeFsPath = null;
+        this.activeNoteId = OS.state.notes[0]?.id || null;
+        this.render(container);
+      }
+    },
+
+    openFileFromFS(winId, filePath) {
+      const container = this.instances[winId];
+      if (!container) return;
+      const file = OS.state.fs[filePath];
+      if (!file) return;
+      this.activeFsPath = filePath;
+      this.render(container);
+    },
+
+    render(container) {
+      const notes = OS.state.notes;
+      let title = '';
+      let body = '';
+      let isFs = Boolean(this.activeFsPath);
+
+      if (isFs) {
+        title = this.activeFsPath.split('/').pop();
+        body = OS.state.fs[this.activeFsPath]?.content || '';
+      } else {
+        const current = notes.find(n => n.id === this.activeNoteId) || notes[0];
+        if (current) {
+          this.activeNoteId = current.id;
+          title = current.title;
+          body = current.body;
+        }
+      }
+
+      container.innerHTML = `
+        <div class="flex h-full text-sm overflow-hidden">
+          <!-- Sidebar -->
+          <div class="w-44 sm:w-52 border-r border-white/10 bg-black/15 flex flex-col shrink-0">
+            <div class="p-2.5 border-b border-white/10 flex items-center justify-between">
+              <span class="text-xs font-semibold opacity-75">My Notes</span>
+              <button id="note-add-btn" class="px-2 py-1 rounded-lg bg-amber-500/20 text-amber-300 text-xs font-semibold hover:bg-amber-500/30">+ New</button>
+            </div>
+            <div class="flex-1 overflow-y-auto p-1.5 space-y-1" id="notes-list"></div>
+          </div>
+
+          <!-- Editor -->
+          <div class="flex-1 flex flex-col overflow-hidden">
+            <div class="px-4 py-2.5 border-b border-white/10 flex items-center justify-between gap-2">
+              <input id="note-title-inp" type="text" value="${title.replace(/"/g, '&quot;')}" ${isFs ? 'readonly' : ''} class="bg-transparent font-semibold text-base focus:outline-none w-full" placeholder="Note title..." />
+              <button id="note-export-btn" class="shrink-0 px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-medium">Download .txt</button>
+            </div>
+            <textarea id="note-body-inp" class="flex-1 w-full p-4 bg-transparent resize-none focus:outline-none leading-relaxed text-sm" placeholder="Start typing...">${body}</textarea>
+            <div class="px-4 py-1.5 border-t border-white/10 text-[11px] opacity-60 flex justify-between">
+              <span id="note-status">${isFs ? `Editing File: ${this.activeFsPath}` : 'Auto-saved locally'}</span>
+              <span id="note-counts">0 words • 0 chars</span>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const listEl = container.querySelector('#notes-list');
+      notes.forEach(n => {
+        const btn = document.createElement('button');
+        const active = !isFs && n.id === this.activeNoteId;
+        btn.className = `w-full text-left p-2.5 rounded-xl transition ${active ? 'bg-amber-500/20 border border-amber-400/30' : 'hover:bg-white/5'}`;
+        btn.innerHTML = `
+          <div class="font-medium text-xs truncate">${n.title || 'Untitled'}</div>
+          <div class="text-[10px] opacity-60 truncate mt-0.5">${n.body || 'Empty note'}</div>
+        `;
+        btn.onclick = () => {
+          this.activeFsPath = null;
+          this.activeNoteId = n.id;
+          this.render(container);
+        };
+        listEl.appendChild(btn);
+      });
+
+      const titleInp = container.querySelector('#note-title-inp');
+      const bodyInp = container.querySelector('#note-body-inp');
+      const countsEl = container.querySelector('#note-counts');
+
+      const updateCounts = () => {
+        const txt = bodyInp.value;
+        const words = txt.trim() ? txt.trim().split(/\s+/).length : 0;
+        countsEl.textContent = `${words} words • ${txt.length} chars`;
+      };
+      updateCounts();
+
+      const saveHandler = () => {
+        updateCounts();
+        if (this.activeFsPath && OS.state.fs[this.activeFsPath]) {
+          OS.state.fs[this.activeFsPath].content = bodyInp.value;
+        } else {
+          const note = OS.state.notes.find(n => n.id === this.activeNoteId);
+          if (note) {
+            note.title = titleInp.value;
+            note.body = bodyInp.value;
+            note.updated = 'Just now';
+          }
+        }
+        OS.saveState();
+        OS.applyProfileUI();
+      };
+
+      titleInp.addEventListener('input', saveHandler);
+      bodyInp.addEventListener('input', saveHandler);
+
+      container.querySelector('#note-add-btn').onclick = () => {
+        const newNote = { id: 'n-' + Date.now(), title: 'Untitled Note', body: '', updated: 'Just now' };
+        OS.state.notes.unshift(newNote);
+        this.activeFsPath = null;
+        this.activeNoteId = newNote.id;
+        OS.saveState();
+        this.render(container);
+      };
+
+      container.querySelector('#note-export-btn').onclick = () => {
+        const blob = new Blob([bodyInp.value], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${(titleInp.value || 'note').replace(/[^a-z0-9_-]/gi, '_')}.txt`;
+        a.click();
+        URL.revokeObjectURL(url);
+        OS.toast('Exported note as .txt');
+      };
+    }
+  },
+
+  /* -------------------- 3. CALCULATOR -------------------- */
+  calculator: {
+    mount(container) {
+      let expr = '';
+      let history = [];
+
+      container.innerHTML = `
+        <div class="flex flex-col h-full p-4 select-none">
+          <!-- Display -->
+          <div class="rounded-2xl bg-black/30 border border-white/10 p-4 mb-3 text-right flex flex-col justify-end min-h-[104px]">
+            <div id="calc-hist" class="text-xs opacity-60 font-mono-code truncate h-5"></div>
+            <div id="calc-disp" class="text-3xl font-bold font-mono-code tracking-tight truncate mt-1">0</div>
+          </div>
+
+          <!-- Keypad -->
+          <div class="grid grid-cols-4 gap-2 flex-1" id="calc-keys"></div>
+        </div>
+      `;
+
+      const keys = [
+        { label: 'C', type: 'fn' }, { label: '(', type: 'fn' }, { label: ')', type: 'fn' }, { label: '÷', val: '/', type: 'op' },
+        { label: '7' }, { label: '8' }, { label: '9' }, { label: '×', val: '*', type: 'op' },
+        { label: '4' }, { label: '5' }, { label: '6' }, { label: '−', val: '-', type: 'op' },
+        { label: '1' }, { label: '2' }, { label: '3' }, { label: '+', val: '+', type: 'op' },
+        { label: '⌫', type: 'fn' }, { label: '0' }, { label: '.' }, { label: '=', type: 'eq' }
+      ];
+
+      const disp = container.querySelector('#calc-disp');
+      const hist = container.querySelector('#calc-hist');
+      const grid = container.querySelector('#calc-keys');
+
+      const evaluateSafe = (raw) => {
+        const sanitized = raw.replace(/[^0-9+\-*/().]/g, '');
+        if (!sanitized) return '0';
+        const fn = new Function(`return (${sanitized});`);
+        const res = fn();
+        if (!isFinite(res) || isNaN(res)) throw new Error('Math Error');
+        return String(Math.round((res + Number.EPSILON) * 1e10) / 1e10);
+      };
+
+      const press = (k) => {
+        if (k.label === 'C') {
+          expr = '';
+          disp.textContent = '0';
+          return;
+        }
+        if (k.label === '⌫') {
+          expr = expr.slice(0, -1);
+          disp.textContent = expr || '0';
+          return;
+        }
+        if (k.label === '=') {
+          try {
+            const ans = evaluateSafe(expr);
+            history.unshift(`${expr} = ${ans}`);
+            hist.textContent = history[0];
+            expr = ans;
+            disp.textContent = ans;
+          } catch {
+            disp.textContent = 'Error';
+            expr = '';
+          }
+          return;
+        }
+        expr += (k.val || k.label);
+        disp.textContent = expr;
+      };
+
+      keys.forEach(k => {
+        const btn = document.createElement('button');
+        let style = 'bg-white/10 hover:bg-white/15';
+        if (k.type === 'op') style = 'bg-blue-600/30 hover:bg-blue-600/45 text-sky-300 font-bold';
+        if (k.type === 'fn') style = 'bg-white/5 hover:bg-white/15 text-slate-300';
+        if (k.type === 'eq') style = 'bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold shadow-lg';
+
+        btn.className = `rounded-2xl text-lg font-medium active:scale-95 transition flex items-center justify-center ${style}`;
+        btn.textContent = k.label;
+        btn.onclick = () => press(k);
+        grid.appendChild(btn);
+      });
+    }
+  },
+
+  /* -------------------- 4. TERMINAL SHELL -------------------- */
+  terminal: {
+    cwd: '/Documents',
+    mount(container) {
+      this.cwd = '/Documents';
+      container.innerHTML = `
+        <div class="flex flex-col h-full bg-[#090d16] text-emerald-400 font-mono-code text-xs p-3.5 overflow-hidden">
+          <div id="term-output" class="flex-1 overflow-y-auto space-y-1.5 selectable pb-2">
+            <div class="text-slate-400">AuraOS Adaptive Shell v2.6 — Type <span class="text-sky-400">help</span> for available commands.</div>
+          </div>
+          <form id="term-form" class="flex items-center gap-2 pt-2 border-t border-white/10">
+            <span id="term-prompt" class="text-sky-400 shrink-0">aura@os:${this.cwd}$</span>
+            <input id="term-input" type="text" autocomplete="off" spellcheck="false" class="bg-transparent text-emerald-300 focus:outline-none w-full" placeholder="Enter command..." />
+          </form>
+        </div>
+      `;
+
+      const out = container.querySelector('#term-output');
+      const form = container.querySelector('#term-form');
+      const input = container.querySelector('#term-input');
+      const promptEl = container.querySelector('#term-prompt');
+
+      const print = (html) => {
+        const line = document.createElement('div');
+        line.className = 'whitespace-pre-wrap break-words';
+        line.innerHTML = html;
+        out.appendChild(line);
+        out.scrollTop = out.scrollHeight;
+      };
+
+      form.onsubmit = (e) => {
+        e.preventDefault();
+        const raw = input.value.trim();
+        if (!raw) return;
+        print(`<span class="text-slate-400">${promptEl.textContent}</span> ${raw}`);
+        input.value = '';
+
+        const [cmd, ...args] = raw.split(/\s+/);
+        const argStr = args.join(' ');
+        const fs = OS.state.fs;
+
+        switch (cmd.toLowerCase()) {
+          case 'help':
+            print(`Available commands:\n  <span class="text-sky-300">ls</span>             List directory contents\n  <span class="text-sky-300">cd &lt;dir&gt;</span>       Change directory (.., /, Documents, etc.)\n  <span class="text-sky-300">cat &lt;file&gt;</span>     Read file contents\n  <span class="text-sky-300">mkdir &lt;name&gt;</span>   Create folder\n  <span class="text-sky-300">touch &lt;name&gt;</span>   Create text file\n  <span class="text-sky-300">neofetch</span>       Display system & form-factor diagnostics\n  <span class="text-sky-300">mode &lt;type&gt;</span>    Switch OS mode (pc | tablet | phone)\n  <span class="text-sky-300">whoami</span>         Show active user\n  <span class="text-sky-300">date</span>           Print current date & time\n  <span class="text-sky-300">echo &lt;text&gt;</span>    Print text\n  <span class="text-sky-300">clear</span>          Clear terminal screen`);
+            break;
+
+          case 'ls': {
+            const dir = fs[this.cwd];
+            if (!dir || !dir.children.length) {
+              print('<span class="text-slate-500">(empty)</span>');
+            } else {
+              const formatted = dir.children.map(c => {
+                const p = this.cwd === '/' ? `/${c}` : `${this.cwd}/${c}`;
+                return fs[p]?.type === 'dir' ? `<span class="text-sky-400 font-bold">${c}/</span>` : `<span class="text-emerald-300">${c}</span>`;
+              }).join('   ');
+              print(formatted);
+            }
+            break;
+          }
+
+          case 'cd': {
+            if (!argStr || argStr === '/') {
+              this.cwd = '/';
+            } else if (argStr === '..') {
+              const parts = this.cwd.split('/').filter(Boolean);
+              parts.pop();
+              this.cwd = '/' + parts.join('/');
+            } else {
+              const target = argStr.startsWith('/') ? argStr : (this.cwd === '/' ? `/${argStr}` : `${this.cwd}/${argStr}`);
+              if (fs[target] && fs[target].type === 'dir') {
+                this.cwd = target;
+              } else {
+                print(`<span class="text-rose-400">cd: no such directory: ${argStr}</span>`);
+              }
+            }
+            promptEl.textContent = `aura@os:${this.cwd}$`;
+            break;
+          }
+
+          case 'cat': {
+            if (!argStr) { print('<span class="text-rose-400">Usage: cat &lt;filename&gt;</span>'); break; }
+            const target = argStr.startsWith('/') ? argStr : (this.cwd === '/' ? `/${argStr}` : `${this.cwd}/${argStr}`);
+            if (fs[target] && fs[target].type === 'file') {
+              print(`<span class="text-slate-200">${fs[target].content}</span>`);
+            } else {
+              print(`<span class="text-rose-400">cat: file not found: ${argStr}</span>`);
+            }
+            break;
+          }
+
+          case 'mkdir': {
+            if (!argStr) break;
+            const target = this.cwd === '/' ? `/${argStr}` : `${this.cwd}/${argStr}`;
+            if (!fs[target]) {
+              fs[target] = { type: 'dir', children: [] };
+              fs[this.cwd].children.push(argStr);
+              OS.saveState();
+              print(`Created directory ${argStr}`);
+            }
+            break;
+          }
+
+          case 'touch': {
+            if (!argStr) break;
+            const target = this.cwd === '/' ? `/${argStr}` : `${this.cwd}/${argStr}`;
+            if (!fs[target]) {
+              fs[target] = { type: 'file', content: '' };
+              fs[this.cwd].children.push(argStr);
+              OS.saveState();
+              print(`Created file ${argStr}`);
+            }
+            break;
+          }
+
+          case 'mode': {
+            const m = argStr.toLowerCase();
+            if (['pc', 'tablet', 'phone'].includes(m)) {
+              OS.setMode(m);
+              print(`Switched workspace form factor to <span class="text-sky-300">${m.toUpperCase()}</span>`);
+            } else {
+              print(`<span class="text-rose-400">Usage: mode pc | tablet | phone</span>`);
+            }
+            break;
+          }
+
+          case 'neofetch':
+            print(`<span class="text-sky-400 font-bold">   /\\   </span>  <span class="text-white font-bold">${OS.state.userName}@AuraOS</span>\n<span class="text-sky-400 font-bold">  /  \\  </span>  -------------------\n<span class="text-indigo-400 font-bold"> / /\\ \\ </span>  <span class="text-sky-300">OS:</span> AuraOS 2.6 Adaptive Web\n<span class="text-purple-400 font-bold">/______\\</span>  <span class="text-sky-300">Active Mode:</span> ${OS.state.mode.toUpperCase()} (Auto: ${OS.state.detectedMode.toUpperCase()})\n          <span class="text-sky-300">Resolution:</span> ${window.innerWidth}x${window.innerHeight}\n          <span class="text-sky-300">Theme:</span> ${OS.state.theme}`);
+            break;
+
+          case 'whoami':
+            print(OS.state.userName);
+            break;
+
+          case 'date':
+            print(new Date().toString());
+            break;
+
+          case 'echo':
+            print(argStr);
+            break;
+
+          case 'clear':
+            out.innerHTML = '';
+            break;
+
+          default:
+            print(`<span class="text-rose-400">Command not found: ${cmd}. Type 'help'.</span>`);
+        }
+      };
+
+      setTimeout(() => input.focus(), 60);
+    }
+  },
+
+  /* -------------------- 5. BROWSER -------------------- */
+  browser: {
+    mount(container) {
+      let currentUrl = 'aura://home';
+
+      container.innerHTML = `
+        <div class="flex flex-col h-full text-sm">
+          <!-- Browser Bar -->
+          <div class="px-3 py-2 border-b border-white/10 flex items-center gap-2 bg-black/15">
+            <button id="br-home" class="p-1.5 rounded-lg hover:bg-white/10 transition" title="Start Page">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+            </button>
+            <form id="br-form" class="flex-1 flex items-center gap-2">
+              <input id="br-url" type="text" value="aura://home" class="w-full px-3 py-1.5 rounded-xl bg-black/25 border border-white/10 text-xs font-mono-code focus:outline-none focus:border-blue-500" placeholder="Enter URL or choose a portal..." />
+              <button type="submit" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium">Go</button>
+            </form>
+          </div>
+
+          <!-- Bookmarks Strip -->
+          <div class="px-3 py-1.5 border-b border-white/10 flex items-center gap-2 overflow-x-auto text-xs bg-black/10">
+            <button data-nav="aura://home" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/15 shrink-0">Aura Start</button>
+            <button data-nav="aura://weather" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/15 shrink-0">Weather Radar</button>
+            <button data-nav="aura://wiki" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/15 shrink-0">Tech Encyclopedia</button>
+            <button data-nav="https://en.wikipedia.org/wiki/Main_Page" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/15 shrink-0">Wikipedia (Live)</button>
+          </div>
+
+          <!-- Viewport -->
+          <div id="br-view" class="flex-1 overflow-y-auto relative"></div>
+        </div>
+      `;
+
+      const view = container.querySelector('#br-view');
+      const urlInp = container.querySelector('#br-url');
+
+      const navigate = (url) => {
+        currentUrl = url.trim();
+        if (!currentUrl.startsWith('aura://') && !currentUrl.startsWith('http://') && !currentUrl.startsWith('https://')) {
+          currentUrl = 'https://' + currentUrl;
+        }
+        urlInp.value = currentUrl;
+
+        if (currentUrl === 'aura://home') {
+          view.innerHTML = `
+            <div class="p-6 sm:p-10 max-w-2xl mx-auto text-center">
+              <h2 class="text-2xl font-bold mb-2">AuraNet Explorer</h2>
+              <p class="text-xs opacity-70 mb-6">Fast, sandboxed browsing across PC, Tablet, and Phone workspaces.</p>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-left">
+                <div onclick="this.closest('.win-body').querySelector('#br-url').value='aura://weather'; this.closest('.win-body').querySelector('#br-form').dispatchEvent(new Event('submit'));" class="p-4 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 cursor-pointer transition">
+                  <div class="text-amber-400 font-semibold text-sm mb-1">Weather Forecast</div>
+                  <div class="text-xs opacity-70">Interactive 5-day meteorological outlook</div>
+                </div>
+                <div onclick="this.closest('.win-body').querySelector('#br-url').value='aura://wiki'; this.closest('.win-body').querySelector('#br-form').dispatchEvent(new Event('submit'));" class="p-4 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 cursor-pointer transition">
+                  <div class="text-sky-400 font-semibold text-sm mb-1">Aura Encyclopedia</div>
+                  <div class="text-xs opacity-70">Offline architecture & OS documentation</div>
+                </div>
+                <div onclick="this.closest('.win-body').querySelector('#br-url').value='https://en.wikipedia.org/wiki/Main_Page'; this.closest('.win-body').querySelector('#br-form').dispatchEvent(new Event('submit'));" class="p-4 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 cursor-pointer transition">
+                  <div class="text-emerald-400 font-semibold text-sm mb-1">Wikipedia Live</div>
+                  <div class="text-xs opacity-70">Load live external web pages</div>
+                </div>
+              </div>
+            </div>
+          `;
+        } else if (currentUrl === 'aura://weather') {
+          view.innerHTML = `
+            <div class="p-6 max-w-xl mx-auto">
+              <div class="p-6 rounded-3xl bg-gradient-to-br from-sky-500/20 to-indigo-600/20 border border-white/15 mb-4 flex items-center justify-between">
+                <div>
+                  <div class="text-xs uppercase tracking-wider text-sky-300 font-semibold">Sofia, Bulgaria</div>
+                  <div class="text-4xl font-bold mt-1">21°C</div>
+                  <div class="text-xs opacity-80 mt-1">Partly Cloudy • Humidity 48% • Wind 11 km/h</div>
+                </div>
+                <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2"/></svg>
+              </div>
+              <div class="grid grid-cols-4 gap-2 text-center text-xs">
+                <div class="p-3 rounded-2xl bg-white/5 border border-white/10"><div class="opacity-60">Tue</div><div class="font-bold text-base my-1">22°</div><div>Sunny</div></div>
+                <div class="p-3 rounded-2xl bg-white/5 border border-white/10"><div class="opacity-60">Wed</div><div class="font-bold text-base my-1">19°</div><div>Breezy</div></div>
+                <div class="p-3 rounded-2xl bg-white/5 border border-white/10"><div class="opacity-60">Thu</div><div class="font-bold text-base my-1">17°</div><div>Showers</div></div>
+                <div class="p-3 rounded-2xl bg-white/5 border border-white/10"><div class="opacity-60">Fri</div><div class="font-bold text-base my-1">20°</div><div>Clear</div></div>
+              </div>
+            </div>
+          `;
+        } else if (currentUrl === 'aura://wiki') {
+          view.innerHTML = `
+            <div class="p-6 max-w-2xl mx-auto space-y-3 leading-relaxed">
+              <h2 class="text-xl font-bold text-sky-300">Adaptive Multi-Device Operating Systems</h2>
+              <p class="text-xs opacity-85">Modern operating environments bridge the gap between desktop productivity and mobile touch ergonomics. AuraOS inspects viewport geometry and pointer sensors at boot to tailor windowing chrome, docks, and gesture navigation.</p>
+              <div class="p-4 rounded-2xl bg-white/5 border border-white/10 text-xs">
+                <strong>Form Factor Continuum:</strong><br/>
+                • <b>PC Mode:</b> Overlapping resizable windows with taskbar.<br/>
+                • <b>Tablet Mode:</b> Split-screen cards, widgets, and floating dock.<br/>
+                • <b>Phone Mode:</b> Full-bleed app cards with gesture switcher.
+              </div>
+            </div>
+          `;
+        } else {
+          view.innerHTML = `
+            <div class="w-full h-full flex flex-col">
+              <div class="px-3 py-1 bg-amber-500/15 text-amber-200 text-[11px] flex items-center justify-between">
+                <span>External site loaded in sandboxed frame (some sites block embedding via X-Frame-Options).</span>
+                <a href="${currentUrl}" target="_blank" rel="noopener" class="underline font-semibold">Open Tab ↗</a>
+              </div>
+              <iframe src="${currentUrl}" class="w-full flex-1 bg-white border-0" sandbox="allow-scripts allow-same-origin allow-forms"></iframe>
+            </div>
+          `;
+        }
+      };
+
+      container.querySelector('#br-form').onsubmit = (e) => {
+        e.preventDefault();
+        navigate(urlInp.value);
+      };
+      container.querySelector('#br-home').onclick = () => navigate('aura://home');
+      container.querySelectorAll('[data-nav]').forEach(b => {
+        b.onclick = () => navigate(b.dataset.nav);
+      });
+
+      navigate('aura://home');
+    }
+  },
+
+  /* -------------------- 6. MUSIC PLAYER (WEB AUDIO SYNTHESIZER) -------------------- */
+  music: {
+    playing: false,
+    interval: null,
+    step: 0,
+    trackIdx: 0,
+    tracks: [
+      { title: 'Midnight Glass (Lo-Fi Synth)', artist: 'Aura Ambient Engine', tempo: 420, notes: [261.63, 329.63, 392.00, 493.88, 392.00, 329.63, 293.66, 349.23] },
+      { title: 'Orbital Drift (Deep Space)', artist: 'Cosmo Pulse', tempo: 520, notes: [220.00, 261.63, 329.63, 440.00, 392.00, 329.63, 246.94, 293.66] },
+      { title: 'Neon Rain (Cyber Chill)', artist: 'Synthwave Core', tempo: 340, notes: [196.00, 246.94, 293.66, 369.99, 440.00, 369.99, 293.66, 246.94] }
+    ],
+
+    mount(container) {
+      this.playing = false;
+      this.step = 0;
+      let volume = 0.25;
+
+      container.innerHTML = `
+        <div class="flex flex-col h-full p-5 justify-between items-center text-center">
+          <div class="w-full">
+            <div class="text-[11px] uppercase tracking-widest text-pink-400 font-semibold">Web Audio Synthesizer</div>
+            <h3 id="mus-title" class="text-lg font-bold mt-1">${this.tracks[0].title}</h3>
+            <p id="mus-artist" class="text-xs opacity-70">${this.tracks[0].artist}</p>
+          </div>
+
+          <!-- Animated Visualizer Bars -->
+          <div id="mus-viz" class="flex items-end justify-center gap-1.5 h-24 w-full max-w-xs my-3">
+            ${Array.from({ length: 16 }).map(() => `<div class="viz-bar w-2.5 bg-gradient-to-t from-pink-500 to-indigo-400 rounded-full transition-all duration-150" style="height: 16%;"></div>`).join('')}
+          </div>
+
+          <!-- Controls -->
+          <div class="w-full max-w-xs space-y-4">
+            <div class="flex items-center justify-center gap-5">
+              <button id="mus-prev" class="p-3 rounded-full bg-white/10 hover:bg-white/20 transition">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" y1="19" x2="5" y2="5" stroke="currentColor" stroke-width="2"/></svg>
+              </button>
+              <button id="mus-play" class="w-14 h-14 rounded-full bg-gradient-to-tr from-pink-500 to-rose-500 text-white flex items-center justify-center shadow-lg shadow-pink-500/30 hover:scale-105 active:scale-95 transition">
+                <svg id="mus-play-icon" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+              </button>
+              <button id="mus-next" class="p-3 rounded-full bg-white/10 hover:bg-white/20 transition">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19" stroke="currentColor" stroke-width="2"/></svg>
+              </button>
+            </div>
+
+            <div class="flex items-center gap-2.5 text-xs">
+              <span class="opacity-60">Vol</span>
+              <input id="mus-vol" type="range" min="0" max="0.6" step="0.02" value="0.25" class="w-full accent-pink-500 cursor-pointer" />
+            </div>
+          </div>
+        </div>
+      `;
+
+      const bars = container.querySelectorAll('.viz-bar');
+      const playIcon = container.querySelector('#mus-play-icon');
+
+      const playNote = (freq) => {
+        if (!OS.audioCtx) {
+          OS.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (OS.audioCtx.state === 'suspended') OS.audioCtx.resume();
+
+        const now = OS.audioCtx.currentTime;
+        const osc = OS.audioCtx.createOscillator();
+        const gain = OS.audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(Math.max(0.001, volume), now + 0.05);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.45);
+
+        osc.connect(gain);
+        gain.connect(OS.audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.48);
+
+        bars.forEach((b, idx) => {
+          const h = Math.max(15, Math.floor(Math.random() * 95 * (1 - Math.abs(idx - 7.5) / 10)));
+          b.style.height = `${h}%`;
+        });
+      };
+
+      const startLoop = () => {
+        clearInterval(this.interval);
+        const tr = this.tracks[this.trackIdx];
+        container.querySelector('#mus-title').textContent = tr.title;
+        container.querySelector('#mus-artist').textContent = tr.artist;
+        playIcon.innerHTML = `<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>`;
+
+        this.interval = setInterval(() => {
+          const note = tr.notes[this.step % tr.notes.length];
+          playNote(note);
+          this.step++;
+        }, tr.tempo);
+      };
+
+      const stopLoop = () => {
+        clearInterval(this.interval);
+        this.interval = null;
+        playIcon.innerHTML = `<polygon points="6 4 20 12 6 20 6 4"/>`;
+        bars.forEach(b => b.style.height = '16%');
+      };
+
+      container.querySelector('#mus-play').onclick = () => {
+        this.playing = !this.playing;
+        if (this.playing) startLoop(); else stopLoop();
+      };
+
+      container.querySelector('#mus-next').onclick = () => {
+        this.trackIdx = (this.trackIdx + 1) % this.tracks.length;
+        this.step = 0;
+        if (this.playing) startLoop();
+        else {
+          container.querySelector('#mus-title').textContent = this.tracks[this.trackIdx].title;
+          container.querySelector('#mus-artist').textContent = this.tracks[this.trackIdx].artist;
+        }
+      };
+
+      container.querySelector('#mus-prev').onclick = () => {
+        this.trackIdx = (this.trackIdx - 1 + this.tracks.length) % this.tracks.length;
+        this.step = 0;
+        if (this.playing) startLoop();
+        else {
+          container.querySelector('#mus-title').textContent = this.tracks[this.trackIdx].title;
+          container.querySelector('#mus-artist').textContent = this.tracks[this.trackIdx].artist;
+        }
+      };
+
+      container.querySelector('#mus-vol').oninput = (e) => {
+        volume = parseFloat(e.target.value);
+      };
+    },
+
+    unmount() {
+      this.playing = false;
+      clearInterval(this.interval);
+    }
+  },
+
+  /* -------------------- 7. PAINT / SKETCH STUDIO -------------------- */
+  paint: {
+    mount(container) {
+      let color = '#38bdf8';
+      let size = 5;
+      let drawing = false;
+
+      container.innerHTML = `
+        <div class="flex flex-col h-full">
+          <!-- Toolbar -->
+          <div class="px-3 py-2 border-b border-white/10 flex flex-wrap items-center justify-between gap-2 bg-black/15">
+            <div class="flex items-center gap-1.5">
+              ${['#38bdf8', '#f43f5e', '#34d399', '#fbbf24', '#c084fc', '#ffffff', '#0f172a'].map(c =>
+                `<button data-col="${c}" class="w-6 h-6 rounded-full border border-white/30 hover:scale-110 transition" style="background:${c};"></button>`
+              ).join('')}
+            </div>
+            <div class="flex items-center gap-2 text-xs">
+              <span>Size</span>
+              <input id="pt-size" type="range" min="2" max="24" value="5" class="w-20 accent-sky-400" />
+              <button id="pt-clear" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20">Clear</button>
+              <button id="pt-save" class="px-2.5 py-1 rounded-lg bg-sky-600 text-white font-medium">Save PNG</button>
+            </div>
+          </div>
+          <!-- Canvas Wrapper -->
+          <div class="flex-1 relative bg-[#0f172a] overflow-hidden" id="pt-wrap">
+            <canvas id="pt-canvas" class="w-full h-full block touch-none cursor-crosshair"></canvas>
+          </div>
+        </div>
+      `;
+
+      const wrap = container.querySelector('#pt-wrap');
+      const canvas = container.querySelector('#pt-canvas');
+      const ctx = canvas.getContext('2d');
+
+      const resizeCanvas = () => {
+        const rect = wrap.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
+        const temp = document.createElement('canvas');
+        temp.width = canvas.width;
+        temp.height = canvas.height;
+        temp.getContext('2d').drawImage(canvas, 0, 0);
+
+        canvas.width = rect.width;
+        canvas.height = rect.height;
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(temp, 0, 0);
+      };
+
+      setTimeout(resizeCanvas, 40);
+      const ro = new ResizeObserver(resizeCanvas);
+      ro.observe(wrap);
+
+      const getPos = (e) => {
+        const r = canvas.getBoundingClientRect();
+        return { x: e.clientX - r.left, y: e.clientY - r.top };
+      };
+
+      canvas.addEventListener('pointerdown', (e) => {
+        drawing = true;
+        canvas.setPointerCapture(e.pointerId);
+        const p = getPos(e);
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!drawing) return;
+        const p = getPos(e);
+        ctx.lineTo(p.x, p.y);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = size;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+      });
+
+      canvas.addEventListener('pointerup', () => { drawing = false; });
+
+      container.querySelectorAll('[data-col]').forEach(btn => {
+        btn.onclick = () => { color = btn.dataset.col; };
+      });
+      container.querySelector('#pt-size').oninput = (e) => { size = parseInt(e.target.value, 10); };
+      container.querySelector('#pt-clear').onclick = () => {
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      };
+      container.querySelector('#pt-save').onclick = () => {
+        const a = document.createElement('a');
+        a.download = 'aura-sketch.png';
+        a.href = canvas.toDataURL('image/png');
+        a.click();
+        OS.toast('Saved artwork as PNG');
+      };
+    }
+  },
+
+  /* -------------------- 8. SNAKE ARCADE (KEYBOARD + TOUCH CONTROLS) -------------------- */
+  arcade: {
+    loopId: null,
+    keyHandler: null,
+    mount(container) {
+      const gridSize = 18;
+      let snake = [{ x: 9, y: 9 }, { x: 8, y: 9 }, { x: 7, y: 9 }];
+      let dir = { x: 1, y: 0 };
+      let nextDir = { x: 1, y: 0 };
+      let food = { x: 13, y: 9 };
+      let score = 0;
+      let gameOver = false;
+
+      container.innerHTML = `
+        <div class="flex flex-col h-full items-center justify-between p-3 select-none">
+          <div class="w-full flex items-center justify-between px-2">
+            <span class="text-xs font-semibold text-lime-400">NEON SNAKE</span>
+            <span id="sn-score" class="font-mono-code text-xs font-bold px-2.5 py-1 rounded-full bg-white/10">Score: 0</span>
+            <button id="sn-restart" class="text-xs px-2.5 py-1 rounded-lg bg-lime-500/20 text-lime-300 hover:bg-lime-500/30">Restart</button>
+          </div>
+
+          <div class="my-auto flex items-center justify-center">
+            <canvas id="sn-canvas" width="270" height="270" class="rounded-2xl bg-[#070b14] border border-white/15 shadow-inner"></canvas>
+          </div>
+
+          <!-- Touch D-Pad for Phone & Tablet -->
+          <div class="grid grid-cols-3 gap-1.5 w-36 pb-1">
+            <div></div>
+            <button data-dir="up" class="p-2.5 rounded-xl bg-white/10 active:bg-lime-500/40 flex items-center justify-center">▲</button>
+            <div></div>
+            <button data-dir="left" class="p-2.5 rounded-xl bg-white/10 active:bg-lime-500/40 flex items-center justify-center">◀</button>
+            <button data-dir="down" class="p-2.5 rounded-xl bg-white/10 active:bg-lime-500/40 flex items-center justify-center">▼</button>
+            <button data-dir="right" class="p-2.5 rounded-xl bg-white/10 active:bg-lime-500/40 flex items-center justify-center">▶</button>
+          </div>
+        </div>
+      `;
+
+      const canvas = container.querySelector('#sn-canvas');
+      const ctx = canvas.getContext('2d');
+      const cell = canvas.width / gridSize;
+      const scoreEl = container.querySelector('#sn-score');
+
+      const spawnFood = () => {
+        food = {
+          x: Math.floor(Math.random() * gridSize),
+          y: Math.floor(Math.random() * gridSize)
+        };
+      };
+
+      const setDirection = (d) => {
+        if (d === 'up' && dir.y === 0) nextDir = { x: 0, y: -1 };
+        if (d === 'down' && dir.y === 0) nextDir = { x: 0, y: 1 };
+        if (d === 'left' && dir.x === 0) nextDir = { x: -1, y: 0 };
+        if (d === 'right' && dir.x === 0) nextDir = { x: 1, y: 0 };
+      };
+
+      const reset = () => {
+        snake = [{ x: 9, y: 9 }, { x: 8, y: 9 }, { x: 7, y: 9 }];
+        dir = { x: 1, y: 0 };
+        nextDir = { x: 1, y: 0 };
+        score = 0;
+        gameOver = false;
+        scoreEl.textContent = 'Score: 0';
+        spawnFood();
+      };
+
+      const tick = () => {
+        if (!gameOver) {
+          dir = nextDir;
+          const head = { x: (snake[0].x + dir.x + gridSize) % gridSize, y: (snake[0].y + dir.y + gridSize) % gridSize };
+
+          if (snake.some(s => s.x === head.x && s.y === head.y)) {
+            gameOver = true;
+          } else {
+            snake.unshift(head);
+            if (head.x === food.x && head.y === food.y) {
+              score += 10;
+              scoreEl.textContent = `Score: ${score}`;
+              spawnFood();
+            } else {
+              snake.pop();
+            }
+          }
+        }
+
+        // Draw
+        ctx.fillStyle = '#070b14';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Food
+        ctx.fillStyle = '#f43f5e';
+        ctx.beginPath();
+        ctx.arc(food.x * cell + cell / 2, food.y * cell + cell / 2, cell * 0.38, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Snake
+        snake.forEach((seg, i) => {
+          ctx.fillStyle = i === 0 ? '#a3e635' : '#4ade80';
+          ctx.fillRect(seg.x * cell + 1, seg.y * cell + 1, cell - 2, cell - 2);
+        });
+
+        if (gameOver) {
+          ctx.fillStyle = 'rgba(0,0,0,0.72)';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.fillStyle = '#fff';
+          ctx.font = 'bold 18px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('Game Over', canvas.width / 2, canvas.height / 2 - 6);
+          ctx.font = '12px Inter, sans-serif';
+          ctx.fillStyle = '#94a3b8';
+          ctx.fillText('Tap Restart to play again', canvas.width / 2, canvas.height / 2 + 16);
+        }
+      };
+
+      this.keyHandler = (e) => {
+        if (e.key === 'ArrowUp' || e.key === 'w') setDirection('up');
+        if (e.key === 'ArrowDown' || e.key === 's') setDirection('down');
+        if (e.key === 'ArrowLeft' || e.key === 'a') setDirection('left');
+        if (e.key === 'ArrowRight' || e.key === 'd') setDirection('right');
+      };
+      window.addEventListener('keydown', this.keyHandler);
+
+      container.querySelectorAll('[data-dir]').forEach(b => {
+        b.onclick = () => setDirection(b.dataset.dir);
+      });
+      container.querySelector('#sn-restart').onclick = reset;
+
+      clearInterval(this.loopId);
+      this.loopId = setInterval(tick, 130);
+    },
+
+    unmount() {
+      clearInterval(this.loopId);
+      if (this.keyHandler) window.removeEventListener('keydown', this.keyHandler);
+    }
+  },
+
+  /* -------------------- 9. SETTINGS -------------------- */
+  settings: {
+    mount(container) {
+      container.innerHTML = `
+        <div class="flex-1 overflow-y-auto p-5 space-y-6 text-sm">
+          <!-- Workspace Form Factor -->
+          <section>
+            <h3 class="text-xs font-semibold uppercase tracking-wider opacity-60 mb-2.5">Workspace Form Factor (Live Switch)</h3>
+            <div class="grid grid-cols-3 gap-2.5">
+              <button onclick="OS.setMode('pc')" class="p-3.5 rounded-2xl border ${OS.state.mode === 'pc' ? 'border-blue-500 bg-blue-500/20' : 'border-white/10 bg-white/5'} flex flex-col items-center gap-1.5 transition">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+                <span class="text-xs font-semibold">PC Mode</span>
+              </button>
+              <button onclick="OS.setMode('tablet')" class="p-3.5 rounded-2xl border ${OS.state.mode === 'tablet' ? 'border-blue-500 bg-blue-500/20' : 'border-white/10 bg-white/5'} flex flex-col items-center gap-1.5 transition">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2.5"/><circle cx="12" cy="18" r="1"/></svg>
+                <span class="text-xs font-semibold">Tablet Mode</span>
+              </button>
+              <button onclick="OS.setMode('phone')" class="p-3.5 rounded-2xl border ${OS.state.mode === 'phone' ? 'border-blue-500 bg-blue-500/20' : 'border-white/10 bg-white/5'} flex flex-col items-center gap-1.5 transition">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg>
+                <span class="text-xs font-semibold">Phone Mode</span>
+              </button>
+            </div>
+            <p class="text-[11px] opacity-65 mt-2">Auto-detected hardware profile: <strong>${OS.state.detectedMode.toUpperCase()}</strong> (${window.innerWidth}×${window.innerHeight})</p>
+          </section>
+
+          <!-- Personalization -->
+          <section>
+            <h3 class="text-xs font-semibold uppercase tracking-wider opacity-60 mb-2.5">Appearance & Wallpaper</h3>
+            <div class="flex gap-2.5 mb-3">
+              <button onclick="OS.setTheme('dark')" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-medium">Dark Glass</button>
+              <button onclick="OS.setTheme('light')" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-medium">Frosted Light</button>
+            </div>
+            <div class="grid grid-cols-5 gap-2">
+              <button onclick="OS.setWallpaper('wp-aurora')" class="h-12 rounded-xl wp-aurora border border-white/25"></button>
+              <button onclick="OS.setWallpaper('wp-sunset')" class="h-12 rounded-xl wp-sunset border border-white/25"></button>
+              <button onclick="OS.setWallpaper('wp-ocean')" class="h-12 rounded-xl wp-ocean border border-white/25"></button>
+              <button onclick="OS.setWallpaper('wp-emerald')" class="h-12 rounded-xl wp-emerald border border-white/25"></button>
+              <button onclick="OS.setWallpaper('wp-daylight')" class="h-12 rounded-xl wp-daylight border border-white/25"></button>
+            </div>
+          </section>
+
+          <!-- User Profile -->
+          <section>
+            <h3 class="text-xs font-semibold uppercase tracking-wider opacity-60 mb-2">User Account</h3>
+            <div class="flex gap-2">
+              <input id="set-username" type="text" value="${OS.state.userName}" class="flex-1 px-3 py-2 rounded-xl bg-black/25 border border-white/10 text-xs focus:outline-none focus:border-blue-500" />
+              <button id="set-save-user" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-medium">Save</button>
+            </div>
+          </section>
+
+          <!-- System & Reset -->
+          <section class="pt-4 border-t border-white/10 flex items-center justify-between">
+            <div>
+              <div class="text-xs font-semibold">Factory Reset AuraOS</div>
+              <div class="text-[11px] opacity-65">Re-run the initial setup wizard and restore default files.</div>
+            </div>
+            <button onclick="OS.resetOS()" class="px-3.5 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30 text-xs font-semibold">Reset OS</button>
+          </section>
+        </div>
+      `;
+
+      container.querySelector('#set-save-user').onclick = () => {
+        const val = container.querySelector('#set-username').value.trim();
+        if (val) {
+          OS.state.userName = val;
+          OS.applyProfileUI();
+          OS.saveState();
+          OS.toast('Updated profile name');
+        }
+      };
+    }
+  }
+};
+
+window.addEventListener('DOMContentLoaded', () => OS.init());
+</script>
 </body>
 </html>
