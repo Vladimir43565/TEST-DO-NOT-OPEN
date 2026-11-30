@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#f5b5c5">
+  <title>Samsung Home Screen</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="phone" id="phone">
+    <div class="wallpaper" aria-hidden="true">
+      <div class="blob blob-a"></div><div class="blob blob-b"></div>
+      <div class="blob blob-c"></div><div class="blob blob-d"></div>
+      <div class="blob blob-e"></div>
+    </div>
+
+    <header class="status">
+      <span class="clock" id="clock">20:20</span>
+      <span class="silent">◢</span>
+      <span class="status-spacer"></span>
+      <span class="signal"><i></i><i></i><i></i></span>
+      <span class="wifi">⌁</span>
+      <span class="battery"><b>30</b></span>
+    </header>
+    <div class="camera-island"></div>
+
+    <section class="home" id="home">
+      <div class="widgets">
+        <div class="weather widget">
+          <div class="sun-cloud"><span class="sun"></span><span class="cloud"></span></div>
+          <div class="degrees">24°</div>
+          <div class="condition">Partly cloudy</div>
+          <div class="high-low">↑24° / ↓20°</div>
+          <div class="location">Current location</div>
+        </div>
+        <div class="right-widgets">
+          <div class="moments widget">Today’s<br>moments</div>
+          <div class="activity widget">
+            <div class="rings"><span>♡</span></div>
+            <div class="stats">
+              <div><b class="green">➜</b> 4,350</div>
+              <div><b class="blue">◷</b> 76</div>
+              <div><b class="purple">♨</b> 860</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="google-search" role="button" tabindex="0" aria-label="Google search">
+        <span class="google-g">G</span>
+        <span class="search-actions"><b>🎙</b><b>◉</b></span>
+      </div>
+
+      <div class="apps main-apps">
+        <button class="app" data-app="Smart Switch">
+          <img class="app-icon-img" src="assets/smart-switch.png" alt="Smart Switch">
+          <span>Smart<br>Switch</span>
+        </button>
+        <button class="app" data-app="Themes">
+          <img class="app-icon-img" src="assets/themes.png" alt="Themes">
+          <span>Themes</span>
+        </button>
+        <button class="app" data-app="Health">
+          <img class="app-icon-img" src="assets/health.png" alt="Health">
+          <span>Health</span>
+        </button>
+        <button class="app" data-app="Settings">
+          <img class="app-icon-img" src="assets/settings.png" alt="Settings">
+          <span>Settings</span>
+        </button>
+      </div>
+
+      <div class="page-indicator"><span>≡</span><b>◆</b><i></i></div>
+
+      <nav class="dock">
+        <button class="app" data-app="Phone">
+          <img class="app-icon-img" src="assets/phone.png" alt="Phone">
+        </button>
+        <button class="app" data-app="Messages">
+          <img class="app-icon-img" src="assets/messages.png" alt="Messages">
+        </button>
+        <button class="app" data-app="Gallery">
+          <img class="app-icon-img" src="assets/gallery.png" alt="Gallery">
+        </button>
+        <button class="app" data-app="Camera">
+          <img class="app-icon-img" src="assets/camera.png" alt="Camera">
+        </button>
+      </nav>
+    </section>
+
+    <section class="app-view" id="appView" aria-hidden="true">
+      <div class="app-topbar">
+        <button id="backButton" aria-label="Back">‹</button>
+        <span id="appTitle">App</span>
+        <span>⋮</span>
+      </div>
+      <div class="app-content" id="appContent"></div>
+    </section>
+
+    <footer class="navigation">
+      <button aria-label="Recent apps" id="recentButton"><span class="recent-lines"></span></button>
+      <button aria-label="Home" id="homeButton"><span class="home-circle"></span></button>
+      <button aria-label="Back" id="navBack"><span class="back-chevron"></span></button>
+    </footer>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>
