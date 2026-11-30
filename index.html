@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>AuraOS — Adaptive Multi-Device Operating System</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -12,34 +12,34 @@
     :root {
       --accent: #3b82f6;
       --accent-hover: #2563eb;
-      --accent-soft: rgba(59, 130, 246, 0.16);
-      --glass-bg: rgba(18, 22, 33, 0.72);
-      --glass-bg-elevated: rgba(26, 32, 48, 0.85);
-      --glass-border: rgba(255, 255, 255, 0.13);
+      --glass-bg: rgba(18, 22, 33, 0.74);
+      --glass-bg-elevated: rgba(24, 30, 46, 0.90);
+      --glass-border: rgba(255, 255, 255, 0.14);
       --text-main: #f8fafc;
       --text-muted: #94a3b8;
-      --win-bg: rgba(17, 21, 31, 0.88);
-      --win-header: rgba(28, 34, 50, 0.92);
-      --input-bg: rgba(15, 23, 42, 0.65);
+      --win-bg: rgba(15, 20, 31, 0.94);
+      --win-header: rgba(26, 33, 50, 0.96);
       --spring: cubic-bezier(0.22, 1, 0.36, 1);
       --bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
 
     body.light-theme {
-      --glass-bg: rgba(255, 255, 255, 0.74);
-      --glass-bg-elevated: rgba(255, 255, 255, 0.92);
+      --glass-bg: rgba(255, 255, 255, 0.76);
+      --glass-bg-elevated: rgba(255, 255, 255, 0.94);
       --glass-border: rgba(15, 23, 42, 0.12);
       --text-main: #0f172a;
       --text-muted: #475569;
-      --win-bg: rgba(255, 255, 255, 0.92);
-      --win-header: rgba(241, 245, 249, 0.95);
-      --input-bg: rgba(241, 245, 249, 0.85);
+      --win-bg: rgba(255, 255, 255, 0.96);
+      --win-header: rgba(241, 245, 249, 0.98);
     }
 
     * {
       box-sizing: border-box;
       user-select: none;
       -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
     }
 
     input, textarea, [contenteditable="true"], .selectable {
@@ -49,12 +49,15 @@
     html, body {
       margin: 0;
       padding: 0;
-      width: 100%;
-      height: 100%;
+      width: 100vw;
+      height: 100dvh;
+      max-width: 100%;
+      max-height: 100dvh;
       overflow: hidden;
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       color: var(--text-main);
-      background: #070a12;
+      background: #060911;
+      overscroll-behavior: none;
     }
 
     .font-mono-code {
@@ -116,25 +119,63 @@
     }
 
     @keyframes fadeSlideUp {
-      from { opacity: 0; transform: translateY(18px) scale(0.98); }
+      from { opacity: 0; transform: translateY(16px) scale(0.98); }
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
     .anim-step {
-      animation: fadeSlideUp 0.42s var(--spring) forwards;
+      animation: fadeSlideUp 0.38s var(--spring) forwards;
     }
 
-    /* Window Animations */
+    /* Device Stage & Viewport Frame */
+    #device-stage {
+      width: 100vw;
+      height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    #os-viewport {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Simulate realistic phone bezel only when viewing Phone Mode on a large desktop monitor */
+    @media (min-width: 640px) {
+      body.mode-phone #device-stage {
+        background: radial-gradient(circle at 50% 40%, #1e293b 0%, #05080f 100%);
+        padding: 16px;
+      }
+      body.mode-phone #os-viewport {
+        width: 400px;
+        max-width: 100%;
+        height: 820px;
+        max-height: calc(100dvh - 32px);
+        border-radius: 44px;
+        border: 8px solid #1e2433;
+        box-shadow: 0 30px 90px rgba(0, 0, 0, 0.8), 0 0 0 2px rgba(255, 255, 255, 0.12);
+      }
+    }
+
+    /* ==================== WINDOW SYSTEM ==================== */
     .os-window {
       position: absolute;
       background: var(--win-bg);
       backdrop-filter: blur(26px) saturate(170%);
       -webkit-backdrop-filter: blur(26px) saturate(170%);
       border: 1px solid var(--glass-border);
-      box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.52), 0 0 0 1px rgba(255, 255, 255, 0.05);
+      box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.55);
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      transition: transform 0.32s var(--spring), opacity 0.26s ease, border-radius 0.3s var(--spring);
+      pointer-events: auto;
+      transition: transform 0.3s var(--spring), opacity 0.24s ease, border-radius 0.28s var(--spring);
       transform-origin: center center;
     }
 
@@ -144,19 +185,20 @@
 
     .os-window.win-opening {
       opacity: 0;
-      transform: scale(0.86) translateY(24px);
+      transform: scale(0.92) translateY(24px);
     }
 
     .os-window.win-closing {
       opacity: 0 !important;
-      transform: scale(0.84) translateY(20px) !important;
-      pointer-events: none;
+      transform: scale(0.90) translateY(24px) !important;
+      pointer-events: none !important;
     }
 
     .os-window.win-minimized {
       opacity: 0 !important;
-      transform: scale(0.45) translateY(260px) !important;
-      pointer-events: none;
+      transform: scale(0.65) translateY(180px) !important;
+      pointer-events: none !important;
+      visibility: hidden;
     }
 
     /* PC Mode Windows */
@@ -170,88 +212,55 @@
       height: calc(100% - 56px) !important;
       border-radius: 0 !important;
     }
+    body.mode-pc .tablet-only-btn,
+    body.mode-pc .phone-only-btn {
+      display: none !important;
+    }
 
     /* Tablet Mode Windows */
     body.mode-tablet .os-window {
-      top: 34px !important;
-      left: 16px !important;
-      width: calc(100% - 32px) !important;
-      height: calc(100% - 118px) !important;
+      top: calc(38px + var(--safe-top)) !important;
+      left: 14px !important;
+      width: calc(100% - 28px) !important;
+      height: calc(100% - 122px - var(--safe-top) - var(--safe-bottom)) !important;
       border-radius: 22px !important;
     }
     body.mode-tablet .os-window.tablet-split-left {
-      left: 14px !important;
-      width: calc(50% - 20px) !important;
+      left: 12px !important;
+      width: calc(50% - 18px) !important;
     }
     body.mode-tablet .os-window.tablet-split-right {
       left: calc(50% + 6px) !important;
-      width: calc(50% - 20px) !important;
+      width: calc(50% - 18px) !important;
+    }
+    body.mode-tablet .pc-only-btn,
+    body.mode-tablet .phone-only-btn {
+      display: none !important;
+    }
+    body.mode-tablet .tablet-only-btn {
+      display: inline-flex !important;
     }
 
-    /* Phone Mode Windows */
+    /* Phone Mode Windows — Clean full-screen card between Top Status Bar (38px) and Bottom Gesture Pill (32px) */
     body.mode-phone .os-window {
-      top: 34px !important;
+      top: calc(38px + var(--safe-top)) !important;
       left: 0 !important;
+      right: 0 !important;
+      bottom: calc(32px + var(--safe-bottom)) !important;
       width: 100% !important;
-      height: calc(100% - 62px) !important;
-      border-radius: 0 !important;
-      border-left: none;
-      border-right: none;
+      height: calc(100% - 70px - var(--safe-top) - var(--safe-bottom)) !important;
+      border-radius: 20px 20px 0 0 !important;
+      border-left: none !important;
+      border-right: none !important;
+      border-bottom: none !important;
+      box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.45);
     }
-    body.mode-phone .os-window.win-opening {
-      opacity: 0;
-      transform: scale(0.78) translateY(60px);
-      border-radius: 32px !important;
+    body.mode-phone .pc-only-btn,
+    body.mode-phone .tablet-only-btn {
+      display: none !important;
     }
-    body.mode-phone .os-window.win-closing {
-      opacity: 0 !important;
-      transform: scale(0.75) translateY(80px) !important;
-      border-radius: 32px !important;
-    }
-
-    /* Phone Shell Frame on Desktop Viewports */
-    #device-stage {
-      width: 100%;
-      height: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: background 0.4s ease;
-    }
-
-    #os-viewport {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      transition: all 0.45s var(--spring);
-    }
-
-    @media (min-width: 640px) {
-      body.mode-phone #device-stage {
-        background: radial-gradient(circle at 50% 40%, #1e293b 0%, #060911 100%);
-        padding: 16px;
-      }
-      body.mode-phone #os-viewport {
-        width: 400px;
-        max-width: 100%;
-        height: 820px;
-        max-height: calc(100vh - 32px);
-        border-radius: 46px;
-        border: 8px solid #1e2433;
-        box-shadow: 0 30px 90px rgba(0, 0, 0, 0.75), 0 0 0 2px rgba(255, 255, 255, 0.12);
-      }
-    }
-
-    /* App Icon Hover & Tap */
-    .app-tile {
-      transition: transform 0.22s var(--bounce), background-color 0.2s ease;
-    }
-    .app-tile:hover {
-      transform: translateY(-3px) scale(1.04);
-    }
-    .app-tile:active {
-      transform: scale(0.92);
+    body.mode-phone .phone-only-btn {
+      display: inline-flex !important;
     }
 
     /* Resize Handle */
@@ -266,28 +275,34 @@
     }
     body.mode-tablet .resize-handle,
     body.mode-phone .resize-handle {
-      display: none;
+      display: none !important;
     }
 
-    /* Popover Panels (Start Menu, Control Center, App Switcher) */
+    /* App Icon Hover & Tap */
+    .app-tile {
+      transition: transform 0.2s var(--bounce), background-color 0.2s ease;
+    }
+    .app-tile:hover {
+      transform: translateY(-2px) scale(1.03);
+    }
+    .app-tile:active {
+      transform: scale(0.92);
+    }
+
+    /* Popover Panels */
     .panel-pop {
-      transition: opacity 0.25s ease, transform 0.3s var(--spring);
+      transition: opacity 0.22s ease, transform 0.28s var(--spring);
     }
     .panel-hidden {
-      opacity: 0;
-      pointer-events: none;
-      transform: translateY(14px) scale(0.96);
-    }
-    .panel-top-hidden {
-      opacity: 0;
-      pointer-events: none;
-      transform: translateY(-14px) scale(0.96);
+      opacity: 0 !important;
+      pointer-events: none !important;
+      transform: translateY(12px) scale(0.96) !important;
     }
 
     /* Custom Scrollbars */
     ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
+      width: 5px;
+      height: 5px;
     }
     ::-webkit-scrollbar-track {
       background: transparent;
@@ -296,26 +311,23 @@
       background: rgba(148, 163, 184, 0.3);
       border-radius: 999px;
     }
-    ::-webkit-scrollbar-thumb:hover {
-      background: rgba(148, 163, 184, 0.5);
-    }
 
     /* Toast Notification */
     @keyframes toastIn {
-      from { opacity: 0; transform: translate(-50%, -18px) scale(0.95); }
+      from { opacity: 0; transform: translate(-50%, -14px) scale(0.95); }
       to { opacity: 1; transform: translate(-50%, 0) scale(1); }
     }
     .os-toast {
-      animation: toastIn 0.3s var(--spring) forwards;
+      animation: toastIn 0.28s var(--spring) forwards;
     }
   </style>
 </head>
 <body class="wp-aurora">
 
   <!-- ==================== BOOT SCREEN ==================== -->
-  <div id="boot-screen" class="fixed inset-0 z-[9999] bg-[#060911] flex flex-col items-center justify-center text-white transition-opacity duration-700">
-    <div class="boot-logo mb-6">
-      <svg width="76" height="76" viewBox="0 0 80 80" fill="none">
+  <div id="boot-screen" class="fixed inset-0 z-[9999] bg-[#060911] flex flex-col items-center justify-center text-white transition-opacity duration-500 p-6 text-center">
+    <div class="boot-logo mb-5">
+      <svg width="72" height="72" viewBox="0 0 80 80" fill="none">
         <defs>
           <linearGradient id="auraGrad" x1="0" y1="0" x2="80" y2="80" gradientUnits="userSpaceOnUse">
             <stop offset="0%" stop-color="#38bdf8"/>
@@ -329,82 +341,82 @@
       </svg>
     </div>
     <h1 class="text-2xl font-semibold tracking-tight mb-1">AuraOS</h1>
-    <p id="boot-status" class="text-xs text-slate-400 mb-6">Initializing adaptive kernel...</p>
-    <div class="w-52 h-1.5 bg-slate-800 rounded-full overflow-hidden">
-      <div id="boot-bar" class="h-full bg-gradient-to-r from-sky-400 via-indigo-500 to-purple-500 rounded-full transition-all duration-300" style="width: 10%;"></div>
+    <p id="boot-status" class="text-xs text-slate-400 mb-5">Detecting device form factor...</p>
+    <div class="w-48 h-1.5 bg-slate-800 rounded-full overflow-hidden">
+      <div id="boot-bar" class="h-full bg-gradient-to-r from-sky-400 via-indigo-500 to-purple-500 rounded-full transition-all duration-300" style="width: 15%;"></div>
     </div>
   </div>
 
   <!-- ==================== OOBE / FIRST-TIME SETUP WIZARD ==================== -->
-  <div id="oobe-screen" class="fixed inset-0 z-[9000] hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-2xl">
-    <div class="glass-elevated w-full max-w-xl rounded-3xl p-6 sm:p-8 shadow-2xl border border-white/15 relative overflow-hidden">
+  <div id="oobe-screen" class="fixed inset-0 z-[9000] hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-2xl overflow-y-auto">
+    <div class="glass-elevated w-full max-w-lg rounded-3xl p-5 sm:p-8 shadow-2xl border border-white/15 relative my-auto">
       <!-- Top Progress Dots & Skip -->
-      <div class="flex items-center justify-between mb-6">
+      <div class="flex items-center justify-between mb-5">
         <div class="flex items-center gap-2">
-          <span class="w-2.5 h-2.5 rounded-full bg-blue-500 transition-all" id="oobe-dot-0"></span>
-          <span class="w-2.5 h-2.5 rounded-full bg-slate-600 transition-all" id="oobe-dot-1"></span>
-          <span class="w-2.5 h-2.5 rounded-full bg-slate-600 transition-all" id="oobe-dot-2"></span>
-          <span class="w-2.5 h-2.5 rounded-full bg-slate-600 transition-all" id="oobe-dot-3"></span>
+          <span class="w-5 h-2 rounded-full bg-blue-500 transition-all" id="oobe-dot-0"></span>
+          <span class="w-2 h-2 rounded-full bg-slate-600 transition-all" id="oobe-dot-1"></span>
+          <span class="w-2 h-2 rounded-full bg-slate-600 transition-all" id="oobe-dot-2"></span>
+          <span class="w-2 h-2 rounded-full bg-slate-600 transition-all" id="oobe-dot-3"></span>
         </div>
-        <button onclick="OS.finishOOBE(true)" class="text-xs font-medium text-slate-400 hover:text-white px-3 py-1.5 rounded-full bg-white/5 hover:bg-white/10 transition">
+        <button type="button" onclick="OS.finishOOBE(true)" class="text-xs font-medium text-slate-300 hover:text-white px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 transition">
           Skip Setup
         </button>
       </div>
 
       <!-- Step 0: Welcome & Hardware Detection -->
       <div id="oobe-step-0" class="anim-step">
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/15 border border-blue-400/30 text-blue-300 text-xs font-medium mb-4">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/15 border border-blue-400/30 text-blue-300 text-xs font-medium mb-3">
           <span class="w-2 h-2 rounded-full bg-blue-400 animate-ping"></span>
-          Hardware Form Factor Detected
+          Hardware Detected
         </div>
-        <h2 class="text-2xl sm:text-3xl font-bold mb-2">Welcome to AuraOS</h2>
-        <p class="text-sm text-slate-300 mb-6">
-          We analyzed your display (<span id="oobe-res" class="font-mono-code text-sky-300">1920x1080</span>) and input sensors. Choose your primary workspace mode below—you can switch between them anytime in one click.
+        <h2 class="text-xl sm:text-2xl font-bold mb-2">Welcome to AuraOS</h2>
+        <p class="text-xs sm:text-sm text-slate-300 mb-5 leading-relaxed">
+          Display detected: <span id="oobe-res" class="font-mono-code text-sky-300">1920x1080</span>. Choose your preferred interface mode—you can switch between PC, Tablet, and Phone anytime.
         </p>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-7">
-          <button type="button" onclick="OS.selectOOBEMode('pc')" id="oobe-mode-pc" class="oobe-mode-card p-4 rounded-2xl border border-white/10 bg-white/5 hover:bg-white/10 text-left transition flex flex-col justify-between">
-            <div class="mb-3 text-sky-400">
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-6">
+          <button type="button" onclick="OS.selectOOBEMode('pc')" id="oobe-mode-pc" class="oobe-mode-card p-3.5 rounded-2xl border border-white/10 bg-white/5 hover:bg-white/10 text-left transition flex sm:flex-col items-center sm:items-start gap-3">
+            <div class="text-sky-400 shrink-0">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
             </div>
-            <div>
+            <div class="flex-1">
               <div class="font-semibold text-sm flex items-center justify-between">
                 Desktop PC
                 <span id="badge-rec-pc" class="hidden text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">Auto</span>
               </div>
-              <div class="text-xs text-slate-400 mt-0.5">Floating windows & taskbar</div>
+              <div class="text-[11px] text-slate-400">Windows & taskbar</div>
             </div>
           </button>
 
-          <button type="button" onclick="OS.selectOOBEMode('tablet')" id="oobe-mode-tablet" class="oobe-mode-card p-4 rounded-2xl border border-white/10 bg-white/5 hover:bg-white/10 text-left transition flex flex-col justify-between">
-            <div class="mb-3 text-purple-400">
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="2" width="16" height="20" rx="2.5"/><circle cx="12" cy="18" r="1"/></svg>
+          <button type="button" onclick="OS.selectOOBEMode('tablet')" id="oobe-mode-tablet" class="oobe-mode-card p-3.5 rounded-2xl border border-white/10 bg-white/5 hover:bg-white/10 text-left transition flex sm:flex-col items-center sm:items-start gap-3">
+            <div class="text-purple-400 shrink-0">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="2" width="16" height="20" rx="2.5"/><circle cx="12" cy="18" r="1"/></svg>
             </div>
-            <div>
+            <div class="flex-1">
               <div class="font-semibold text-sm flex items-center justify-between">
                 Tablet OS
                 <span id="badge-rec-tablet" class="hidden text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">Auto</span>
               </div>
-              <div class="text-xs text-slate-400 mt-0.5">Widgets, split view & dock</div>
+              <div class="text-[11px] text-slate-400">Widgets, split & dock</div>
             </div>
           </button>
 
-          <button type="button" onclick="OS.selectOOBEMode('phone')" id="oobe-mode-phone" class="oobe-mode-card p-4 rounded-2xl border border-white/10 bg-white/5 hover:bg-white/10 text-left transition flex flex-col justify-between">
-            <div class="mb-3 text-pink-400">
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg>
+          <button type="button" onclick="OS.selectOOBEMode('phone')" id="oobe-mode-phone" class="oobe-mode-card p-3.5 rounded-2xl border border-white/10 bg-white/5 hover:bg-white/10 text-left transition flex sm:flex-col items-center sm:items-start gap-3">
+            <div class="text-pink-400 shrink-0">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg>
             </div>
-            <div>
+            <div class="flex-1">
               <div class="font-semibold text-sm flex items-center justify-between">
                 Phone OS
                 <span id="badge-rec-phone" class="hidden text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">Auto</span>
               </div>
-              <div class="text-xs text-slate-400 mt-0.5">Touch grid & gesture bar</div>
+              <div class="text-[11px] text-slate-400">Touch grid & gestures</div>
             </div>
           </button>
         </div>
 
         <div class="flex justify-end">
-          <button onclick="OS.nextOOBEStep(1)" class="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-medium text-sm shadow-lg shadow-blue-600/30 transition">
+          <button type="button" onclick="OS.nextOOBEStep(1)" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-medium text-sm shadow-lg shadow-blue-600/30 transition">
             Continue
           </button>
         </div>
@@ -412,90 +424,81 @@
 
       <!-- Step 1: Appearance & Wallpaper -->
       <div id="oobe-step-1" class="hidden anim-step">
-        <h2 class="text-2xl font-bold mb-1.5">Make it yours</h2>
-        <p class="text-sm text-slate-300 mb-5">Select a glassmorphism surface theme and dynamic wallpaper.</p>
+        <h2 class="text-xl font-bold mb-1">Personalize Look</h2>
+        <p class="text-xs sm:text-sm text-slate-300 mb-4">Choose a glass surface theme and wallpaper.</p>
 
-        <div class="mb-5">
-          <label class="text-xs font-semibold uppercase tracking-wider text-slate-400 block mb-2">Interface Theme</label>
-          <div class="grid grid-cols-2 gap-3">
-            <button onclick="OS.setTheme('dark')" id="oobe-theme-dark" class="p-3.5 rounded-xl border border-blue-500 bg-slate-900/80 text-white text-left flex items-center gap-3 transition">
-              <span class="w-6 h-6 rounded-full bg-slate-800 border border-white/20 flex items-center justify-center">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <div class="mb-4">
+          <label class="text-xs font-semibold uppercase tracking-wider text-slate-400 block mb-2">Theme</label>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" onclick="OS.setTheme('dark')" class="p-3 rounded-xl border border-blue-500/50 bg-slate-900/80 text-white text-left flex items-center gap-2.5 transition">
+              <span class="w-5 h-5 rounded-full bg-slate-800 border border-white/20 flex items-center justify-center shrink-0">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
               </span>
-              <div>
-                <div class="text-sm font-medium">Dark Glass</div>
-                <div class="text-[11px] text-slate-400">Deep obsidian blur</div>
-              </div>
+              <span class="text-xs font-medium">Dark Glass</span>
             </button>
-            <button onclick="OS.setTheme('light')" id="oobe-theme-light" class="p-3.5 rounded-xl border border-white/10 bg-white/10 text-left flex items-center gap-3 transition">
-              <span class="w-6 h-6 rounded-full bg-sky-100 text-slate-900 flex items-center justify-center">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2"/></svg>
+            <button type="button" onclick="OS.setTheme('light')" class="p-3 rounded-xl border border-white/15 bg-white/10 text-left flex items-center gap-2.5 transition">
+              <span class="w-5 h-5 rounded-full bg-sky-100 text-slate-900 flex items-center justify-center shrink-0">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/></svg>
               </span>
-              <div>
-                <div class="text-sm font-medium">Frosted Light</div>
-                <div class="text-[11px] text-slate-400">Crisp daylight translucency</div>
-              </div>
+              <span class="text-xs font-medium">Frosted Light</span>
             </button>
           </div>
         </div>
 
-        <div class="mb-7">
+        <div class="mb-6">
           <label class="text-xs font-semibold uppercase tracking-wider text-slate-400 block mb-2">Wallpaper</label>
-          <div class="grid grid-cols-5 gap-2.5">
-            <button onclick="OS.setWallpaper('wp-aurora')" class="h-14 rounded-xl wp-aurora border-2 border-white/40 hover:scale-105 transition" title="Aurora"></button>
-            <button onclick="OS.setWallpaper('wp-sunset')" class="h-14 rounded-xl wp-sunset border-2 border-white/20 hover:scale-105 transition" title="Sunset"></button>
-            <button onclick="OS.setWallpaper('wp-ocean')" class="h-14 rounded-xl wp-ocean border-2 border-white/20 hover:scale-105 transition" title="Deep Ocean"></button>
-            <button onclick="OS.setWallpaper('wp-emerald')" class="h-14 rounded-xl wp-emerald border-2 border-white/20 hover:scale-105 transition" title="Emerald"></button>
-            <button onclick="OS.setWallpaper('wp-daylight')" class="h-14 rounded-xl wp-daylight border-2 border-white/20 hover:scale-105 transition" title="Daylight"></button>
+          <div class="grid grid-cols-5 gap-2">
+            <button type="button" onclick="OS.setWallpaper('wp-aurora')" class="h-12 rounded-xl wp-aurora border-2 border-white/40 transition"></button>
+            <button type="button" onclick="OS.setWallpaper('wp-sunset')" class="h-12 rounded-xl wp-sunset border-2 border-white/20 transition"></button>
+            <button type="button" onclick="OS.setWallpaper('wp-ocean')" class="h-12 rounded-xl wp-ocean border-2 border-white/20 transition"></button>
+            <button type="button" onclick="OS.setWallpaper('wp-emerald')" class="h-12 rounded-xl wp-emerald border-2 border-white/20 transition"></button>
+            <button type="button" onclick="OS.setWallpaper('wp-daylight')" class="h-12 rounded-xl wp-daylight border-2 border-white/20 transition"></button>
           </div>
         </div>
 
-        <div class="flex justify-between">
-          <button onclick="OS.nextOOBEStep(0)" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-sm font-medium transition">Back</button>
-          <button onclick="OS.nextOOBEStep(2)" class="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-medium text-sm shadow-lg shadow-blue-600/30 transition">Continue</button>
+        <div class="flex justify-between gap-2">
+          <button type="button" onclick="OS.nextOOBEStep(0)" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs sm:text-sm font-medium transition">Back</button>
+          <button type="button" onclick="OS.nextOOBEStep(2)" class="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-medium text-xs sm:text-sm shadow-lg shadow-blue-600/30 transition">Continue</button>
         </div>
       </div>
 
       <!-- Step 2: Profile Creation -->
       <div id="oobe-step-2" class="hidden anim-step">
-        <h2 class="text-2xl font-bold mb-1.5">Create your profile</h2>
-        <p class="text-sm text-slate-300 mb-6">This personalizes your desktop, terminal prompt, and local workspace.</p>
+        <h2 class="text-xl font-bold mb-1">Your Profile</h2>
+        <p class="text-xs sm:text-sm text-slate-300 mb-5">Personalize your local user account.</p>
 
-        <div class="flex flex-col sm:flex-row items-center gap-5 mb-6">
-          <div id="oobe-avatar-preview" class="w-20 h-20 rounded-full bg-gradient-to-tr from-blue-500 to-purple-500 flex items-center justify-center text-2xl font-bold text-white shadow-xl shrink-0">
-            AU
+        <div class="flex flex-col sm:flex-row items-center gap-4 mb-6">
+          <div id="oobe-avatar-preview" class="w-16 h-16 rounded-full bg-gradient-to-tr from-blue-500 to-purple-500 flex items-center justify-center text-xl font-bold text-white shadow-xl shrink-0">
+            AM
           </div>
           <div class="w-full space-y-3">
             <div>
               <label class="text-xs text-slate-400 block mb-1">Display Name</label>
-              <input id="oobe-username-input" type="text" value="Alex Mercer" maxlength="24" oninput="OS.previewProfile()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/80 border border-white/15 text-white text-sm focus:outline-none focus:border-blue-500" placeholder="Enter your name" />
+              <input id="oobe-username-input" type="text" value="Alex Mercer" maxlength="24" oninput="OS.previewProfile()" class="w-full px-3.5 py-2 rounded-xl bg-slate-900/80 border border-white/15 text-white text-sm focus:outline-none focus:border-blue-500" placeholder="Enter your name" />
             </div>
-            <div>
-              <label class="text-xs text-slate-400 block mb-1.5">Avatar Accent</label>
-              <div class="flex gap-2.5">
-                <button type="button" onclick="OS.setAvatarGradient('from-blue-500 to-purple-500')" class="w-7 h-7 rounded-full bg-gradient-to-tr from-blue-500 to-purple-500 ring-2 ring-white/50"></button>
-                <button type="button" onclick="OS.setAvatarGradient('from-emerald-400 to-teal-600')" class="w-7 h-7 rounded-full bg-gradient-to-tr from-emerald-400 to-teal-600"></button>
-                <button type="button" onclick="OS.setAvatarGradient('from-rose-500 to-orange-500')" class="w-7 h-7 rounded-full bg-gradient-to-tr from-rose-500 to-orange-500"></button>
-                <button type="button" onclick="OS.setAvatarGradient('from-amber-400 to-pink-600')" class="w-7 h-7 rounded-full bg-gradient-to-tr from-amber-400 to-pink-600"></button>
-                <button type="button" onclick="OS.setAvatarGradient('from-cyan-400 to-indigo-600')" class="w-7 h-7 rounded-full bg-gradient-to-tr from-cyan-400 to-indigo-600"></button>
-              </div>
+            <div class="flex gap-2.5">
+              <button type="button" onclick="OS.setAvatarGradient('from-blue-500 to-purple-500')" class="w-7 h-7 rounded-full bg-gradient-to-tr from-blue-500 to-purple-500 ring-2 ring-white/50"></button>
+              <button type="button" onclick="OS.setAvatarGradient('from-emerald-400 to-teal-600')" class="w-7 h-7 rounded-full bg-gradient-to-tr from-emerald-400 to-teal-600"></button>
+              <button type="button" onclick="OS.setAvatarGradient('from-rose-500 to-orange-500')" class="w-7 h-7 rounded-full bg-gradient-to-tr from-rose-500 to-orange-500"></button>
+              <button type="button" onclick="OS.setAvatarGradient('from-amber-400 to-pink-600')" class="w-7 h-7 rounded-full bg-gradient-to-tr from-amber-400 to-pink-600"></button>
+              <button type="button" onclick="OS.setAvatarGradient('from-cyan-400 to-indigo-600')" class="w-7 h-7 rounded-full bg-gradient-to-tr from-cyan-400 to-indigo-600"></button>
             </div>
           </div>
         </div>
 
-        <div class="flex justify-between">
-          <button onclick="OS.nextOOBEStep(1)" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-sm font-medium transition">Back</button>
-          <button onclick="OS.nextOOBEStep(3)" class="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-medium text-sm shadow-lg shadow-blue-600/30 transition">Finish Setup</button>
+        <div class="flex justify-between gap-2">
+          <button type="button" onclick="OS.nextOOBEStep(1)" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs sm:text-sm font-medium transition">Back</button>
+          <button type="button" onclick="OS.nextOOBEStep(3)" class="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-medium text-xs sm:text-sm shadow-lg shadow-blue-600/30 transition">Finish Setup</button>
         </div>
       </div>
 
       <!-- Step 3: Finalizing -->
       <div id="oobe-step-3" class="hidden anim-step text-center py-6">
-        <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-blue-500/20 border border-blue-400/30 flex items-center justify-center text-blue-400">
-          <svg class="animate-spin" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+        <div class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-blue-500/20 border border-blue-400/30 flex items-center justify-center text-blue-400">
+          <svg class="animate-spin" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
         </div>
-        <h2 class="text-xl font-bold mb-1">Preparing your workspace...</h2>
-        <p class="text-sm text-slate-400">Configuring adaptive window manager & local file system</p>
+        <h2 class="text-lg font-bold mb-1">Launching AuraOS...</h2>
+        <p class="text-xs text-slate-400">Preparing adaptive shell</p>
       </div>
     </div>
   </div>
@@ -505,91 +508,98 @@
     <div id="os-viewport" class="wp-aurora">
 
       <!-- Toast Container -->
-      <div id="os-toast-area" class="fixed top-12 left-1/2 -translate-x-1/2 z-[8500] pointer-events-none flex flex-col items-center gap-2"></div>
+      <div id="os-toast-area" class="fixed top-12 left-1/2 -translate-x-1/2 z-[8500] pointer-events-none flex flex-col items-center gap-2 w-[90%] max-w-xs"></div>
 
       <!-- ==================== TOP STATUS BAR (TABLET & PHONE MODES) ==================== -->
-      <header id="mobile-status-bar" class="hidden absolute top-0 left-0 right-0 h-[34px] px-5 z-[4000] items-center justify-between text-xs font-semibold tracking-tight">
+      <header id="mobile-status-bar" class="hidden shrink-0 w-full px-4 z-[60] items-center justify-between text-xs font-semibold tracking-tight" style="height: calc(38px + var(--safe-top)); padding-top: var(--safe-top);">
         <div class="flex items-center gap-2">
-          <span id="mobile-clock">12:00</span>
-          <span id="mobile-mode-pill" class="text-[10px] px-1.5 py-0.5 rounded-full bg-white/15 uppercase tracking-wider">Tablet</span>
+          <span id="mobile-clock" class="font-bold">12:00</span>
+          <button type="button" onclick="OS.toggleControlCenter()" class="text-[10px] px-2 py-0.5 rounded-full bg-white/15 hover:bg-white/25 border border-white/15 uppercase tracking-wider font-semibold transition flex items-center gap-1" title="Switch Device Mode">
+            <span id="mobile-mode-pill">Phone</span>
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
         </div>
 
-        <!-- Phone Dynamic Notch -->
-        <div id="phone-notch" class="hidden w-24 h-5 bg-black rounded-full items-center justify-end px-2.5 border border-white/10">
-          <span class="w-2 h-2 rounded-full bg-emerald-500/80"></span>
+        <!-- Phone Dynamic Island Pill -->
+        <div id="phone-notch" class="hidden w-20 h-4 bg-black rounded-full items-center justify-end px-2 border border-white/10">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
         </div>
 
-        <button onclick="OS.toggleControlCenter()" class="flex items-center gap-2.5 px-2 py-1 rounded-full hover:bg-white/10 transition" title="Open Control Center">
-          <!-- Wi-Fi SVG -->
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
-          <!-- Battery SVG -->
+        <button type="button" onclick="OS.toggleControlCenter()" class="flex items-center gap-2 px-2 py-1 rounded-full hover:bg-white/10 active:bg-white/20 transition" title="Open Control Center">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
           <div class="flex items-center gap-1">
-            <span class="text-[11px]">98%</span>
-            <svg width="18" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="16" height="10" rx="2"/><line x1="22" y1="11" x2="22" y2="13"/><rect x="4" y="9" width="12" height="6" rx="1" fill="currentColor"/></svg>
+            <span class="text-[10px]">98%</span>
+            <svg width="16" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="16" height="10" rx="2"/><line x1="22" y1="11" x2="22" y2="13"/><rect x="4" y="9" width="12" height="6" rx="1" fill="currentColor"/></svg>
           </div>
         </button>
       </header>
 
       <!-- ==================== DESKTOP / HOME SCREEN SURFACE ==================== -->
-      <main id="desktop-surface" class="absolute inset-0 overflow-hidden" onclick="OS.handleDesktopClick(event)">
+      <main id="desktop-surface" class="relative flex-1 w-full overflow-hidden" onclick="OS.handleDesktopClick(event)">
         <!-- PC Desktop Icons Grid -->
         <div id="pc-desktop-icons" class="p-5 grid grid-flow-col grid-rows-6 gap-3 w-max h-[calc(100%-64px)] content-start"></div>
 
         <!-- Tablet Home Screen (Widgets + App Grid) -->
-        <div id="tablet-home-screen" class="hidden pt-12 pb-24 px-6 sm:px-10 h-full overflow-y-auto flex-col justify-between max-w-5xl mx-auto">
-          <!-- Tablet Widgets Row -->
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-            <div class="glass rounded-3xl p-5 flex flex-col justify-between">
-              <div class="text-xs uppercase tracking-wider text-sky-400 font-semibold">Local Time</div>
+        <div id="tablet-home-screen" class="hidden pt-3 pb-24 px-6 sm:px-10 h-full overflow-y-auto flex-col justify-between max-w-5xl mx-auto">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-5">
+            <div class="glass rounded-3xl p-4 flex flex-col justify-between">
+              <div class="text-[11px] uppercase tracking-wider text-sky-400 font-semibold">Local Time</div>
               <div id="tablet-widget-time" class="text-3xl font-bold mt-1">12:00</div>
               <div id="tablet-widget-date" class="text-xs opacity-75 mt-1">Monday, Nov 30</div>
             </div>
-            <div class="glass rounded-3xl p-5 flex items-center justify-between">
+            <div class="glass rounded-3xl p-4 flex items-center justify-between">
               <div>
-                <div class="text-xs uppercase tracking-wider text-amber-400 font-semibold">Weather</div>
+                <div class="text-[11px] uppercase tracking-wider text-amber-400 font-semibold">Weather</div>
                 <div class="text-2xl font-bold mt-1">21°C</div>
                 <div class="text-xs opacity-75">Partly Cloudy • Sofia</div>
               </div>
-              <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+              <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2"/></svg>
             </div>
-            <div onclick="OS.openApp('notes')" class="glass rounded-3xl p-5 cursor-pointer hover:bg-white/10 transition flex flex-col justify-between">
+            <div onclick="OS.openApp('notes')" class="glass rounded-3xl p-4 cursor-pointer hover:bg-white/10 transition flex flex-col justify-between">
               <div class="flex items-center justify-between">
-                <span class="text-xs uppercase tracking-wider text-emerald-400 font-semibold">Quick Note</span>
-                <span class="text-[11px] opacity-60">Tap to open</span>
+                <span class="text-[11px] uppercase tracking-wider text-emerald-400 font-semibold">Quick Note</span>
+                <span class="text-[10px] opacity-60">Tap to open</span>
               </div>
-              <p id="tablet-widget-note" class="text-xs opacity-85 line-clamp-2 mt-2">Welcome to AuraOS! Tap here to jot down ideas or manage tasks.</p>
+              <p id="tablet-widget-note" class="text-xs opacity-85 line-clamp-2 mt-1.5">Welcome to AuraOS! Tap here to jot down ideas.</p>
             </div>
           </div>
 
-          <!-- Tablet App Icons Grid -->
-          <div id="tablet-app-grid" class="grid grid-cols-4 sm:grid-cols-5 gap-6 my-auto py-2"></div>
+          <div id="tablet-app-grid" class="grid grid-cols-4 sm:grid-cols-5 gap-5 my-auto py-2"></div>
         </div>
 
-        <!-- Phone Home Screen (Compact Widget + 4-Col Grid) -->
-        <div id="phone-home-screen" class="hidden pt-12 pb-24 px-5 h-full overflow-y-auto flex-col justify-between">
-          <div class="glass rounded-3xl p-4 mb-5 flex items-center justify-between">
+        <!-- Phone Home Screen (Compact Widget + 4-Col Grid + Page Dots + Dock Space) -->
+        <div id="phone-home-screen" class="hidden pt-2 pb-28 px-4 h-full overflow-y-auto flex-col justify-between">
+          <!-- Compact Glance Widget -->
+          <div class="glass rounded-3xl p-4 mb-4 flex items-center justify-between shrink-0">
             <div>
-              <div id="phone-widget-date" class="text-[11px] uppercase tracking-wider text-sky-400 font-semibold">MONDAY, NOV 30</div>
+              <div id="phone-widget-date" class="text-[10px] uppercase tracking-wider text-sky-400 font-semibold">MONDAY, NOV 30</div>
               <div id="phone-widget-time" class="text-3xl font-bold leading-tight">12:00</div>
-              <div class="text-xs opacity-75 mt-0.5">21°C • Clear Sky</div>
+              <div class="text-xs opacity-75 mt-0.5">21°C • Sofia • Clear</div>
             </div>
-            <button onclick="OS.toggleControlCenter()" class="p-3 rounded-2xl bg-white/10 hover:bg-white/15 transition" title="Quick Switch Mode">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="currentColor"/><circle cx="15" cy="12" r="2" fill="currentColor"/><circle cx="11" cy="18" r="2" fill="currentColor"/></svg>
+            <button type="button" onclick="OS.toggleControlCenter()" class="px-3 py-2.5 rounded-2xl bg-white/10 hover:bg-white/15 active:scale-95 transition flex flex-col items-center gap-1" title="Switch Mode">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+              <span class="text-[10px] font-medium">Switch</span>
             </button>
           </div>
 
-          <div id="phone-app-grid" class="grid grid-cols-4 gap-x-3 gap-y-5 my-auto"></div>
-        </div>
+          <!-- 4-Column App Grid -->
+          <div id="phone-app-grid" class="grid grid-cols-4 gap-x-2.5 gap-y-4 my-auto"></div>
 
-        <!-- ==================== WINDOWS CONTAINER ==================== -->
-        <div id="windows-layer" class="absolute inset-0 pointer-events-none z-[1000]"></div>
+          <!-- Page Indicator Dots -->
+          <div class="flex items-center justify-center gap-1.5 mt-3 mb-1 shrink-0">
+            <span class="w-4 h-1.5 rounded-full bg-white"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-white/35"></span>
+          </div>
+        </div>
       </main>
 
+      <!-- ==================== WINDOWS LAYER (ABOVE DESKTOP, BELOW TOP/BOTTOM BARS) ==================== -->
+      <div id="windows-layer" class="fixed inset-0 pointer-events-none z-[50]"></div>
+
       <!-- ==================== PC TASKBAR ==================== -->
-      <footer id="pc-taskbar" class="absolute bottom-0 left-0 right-0 h-[56px] glass-elevated z-[4000] px-3 flex items-center justify-between border-t border-white/10">
-        <!-- Left: Start Button + Quick Mode Pill -->
+      <footer id="pc-taskbar" class="absolute bottom-0 left-0 right-0 h-[56px] glass-elevated z-[70] px-3 flex items-center justify-between border-t border-white/10">
         <div class="flex items-center gap-2">
-          <button onclick="OS.toggleStartMenu()" id="pc-start-btn" class="flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-white/10 active:scale-95 transition font-semibold text-sm">
+          <button type="button" onclick="OS.toggleStartMenu()" id="pc-start-btn" class="flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-white/10 active:scale-95 transition font-semibold text-sm">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
               <rect x="3" y="3" width="8" height="8" rx="2" fill="#38bdf8"/>
               <rect x="13" y="3" width="8" height="8" rx="2" fill="#818cf8"/>
@@ -600,23 +610,16 @@
           </button>
 
           <div class="h-5 w-[1px] bg-white/10 mx-1"></div>
-
-          <!-- Running & Pinned Apps -->
           <div id="pc-taskbar-apps" class="flex items-center gap-1.5 overflow-x-auto max-w-[52vw]"></div>
         </div>
 
-        <!-- Right: Form Factor Switcher + System Tray -->
         <div class="flex items-center gap-1.5">
-          <button onclick="OS.toggleControlCenter()" class="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-xs font-medium transition" title="Switch Device Mode & Quick Settings">
+          <button type="button" onclick="OS.toggleControlCenter()" class="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-xs font-medium transition" title="Switch Device Mode & Quick Settings">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
             <span class="hidden md:inline">PC Mode</span>
           </button>
 
-          <button onclick="OS.toggleControlCenter()" class="flex items-center gap-2.5 px-3 py-1.5 rounded-xl hover:bg-white/10 transition text-right">
-            <div class="hidden sm:flex items-center gap-1.5 opacity-80">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
-            </div>
+          <button type="button" onclick="OS.toggleControlCenter()" class="flex items-center gap-2.5 px-3 py-1.5 rounded-xl hover:bg-white/10 transition text-right">
             <div class="leading-tight">
               <div id="pc-clock-time" class="text-xs font-semibold">12:00 PM</div>
               <div id="pc-clock-date" class="text-[10px] opacity-70">11/30/2026</div>
@@ -626,63 +629,73 @@
       </footer>
 
       <!-- ==================== TABLET FLOATING DOCK & HOME BAR ==================== -->
-      <div id="tablet-dock-wrapper" class="hidden absolute bottom-2 left-0 right-0 z-[4000] flex-col items-center pointer-events-none">
-        <div id="tablet-dock" class="glass-elevated pointer-events-auto px-3.5 py-2.5 rounded-3xl flex items-center gap-3 shadow-2xl mb-1.5"></div>
-        <button onclick="OS.goHome()" class="pointer-events-auto w-36 h-1.5 rounded-full bg-white/50 hover:bg-white/80 transition" title="Go to Home Screen"></button>
+      <div id="tablet-dock-wrapper" class="hidden absolute bottom-0 left-0 right-0 z-[70] flex-col items-center pointer-events-none" style="padding-bottom: calc(8px + var(--safe-bottom));">
+        <div id="tablet-dock" class="glass-elevated pointer-events-auto px-3.5 py-2 rounded-3xl flex items-center gap-3 shadow-2xl mb-1.5"></div>
+        <button type="button" onclick="OS.goHome()" class="pointer-events-auto w-36 h-1.5 rounded-full bg-white/55 hover:bg-white transition" title="Go to Home Screen"></button>
       </div>
 
-      <!-- ==================== PHONE BOTTOM DOCK & GESTURE BAR ==================== -->
-      <div id="phone-dock-wrapper" class="hidden absolute bottom-0 left-0 right-0 z-[4000] flex-col items-center pb-1.5 pointer-events-none">
-        <div id="phone-dock" class="glass-elevated pointer-events-auto px-4 py-2.5 rounded-3xl flex items-center justify-around gap-4 w-[90%] max-w-[340px] shadow-xl mb-2"></div>
-        <div class="pointer-events-auto flex items-center justify-center gap-6 w-full py-1">
-          <button onclick="OS.toggleAppSwitcher()" class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-white/10 hover:bg-white/20 transition">Apps</button>
-          <button onclick="OS.goHome()" class="w-28 h-1.5 rounded-full bg-white/60 hover:bg-white transition" title="Home"></button>
-          <button onclick="OS.toggleControlCenter()" class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-white/10 hover:bg-white/20 transition">Mode</button>
-        </div>
+      <!-- ==================== PHONE DOCK (HOME SCREEN ONLY) & PERSISTENT BOTTOM GESTURE BAR ==================== -->
+      <!-- Floating 4-App Dock shown when on Phone Home Screen -->
+      <div id="phone-dock-container" class="hidden absolute left-0 right-0 z-[40] justify-center px-4 pointer-events-none" style="bottom: calc(38px + var(--safe-bottom));">
+        <div id="phone-dock" class="glass-elevated pointer-events-auto px-3.5 py-2.5 rounded-3xl flex items-center justify-around gap-3 w-full max-w-[340px] shadow-xl"></div>
+      </div>
+
+      <!-- Persistent Bottom Home Gesture Pill (Always accessible above open apps!) -->
+      <div id="phone-gesture-bar" class="hidden absolute bottom-0 left-0 right-0 z-[75] items-center justify-between px-6 bg-black/35 backdrop-blur-md border-t border-white/5" style="height: calc(32px + var(--safe-bottom)); padding-bottom: var(--safe-bottom);">
+        <button type="button" onclick="OS.toggleAppSwitcher()" class="text-[11px] font-semibold text-white/80 hover:text-white active:scale-95 px-2 py-0.5 rounded-md transition">
+          Recents
+        </button>
+        <button type="button" onclick="OS.goHome()" class="w-28 h-1.5 rounded-full bg-white/75 hover:bg-white active:scale-95 transition" title="Home"></button>
+        <button type="button" onclick="OS.toggleControlCenter()" class="text-[11px] font-semibold text-white/80 hover:text-white active:scale-95 px-2 py-0.5 rounded-md transition">
+          Mode
+        </button>
       </div>
 
       <!-- ==================== PC START MENU ==================== -->
-      <div id="pc-start-menu" class="panel-pop panel-hidden glass-elevated absolute bottom-[66px] left-3 w-[340px] sm:w-[400px] rounded-2xl p-5 z-[5000] shadow-2xl">
+      <div id="pc-start-menu" class="panel-pop panel-hidden glass-elevated absolute bottom-[66px] left-3 w-[340px] sm:w-[390px] rounded-2xl p-5 z-[80] shadow-2xl">
         <div class="relative mb-4">
-          <input id="start-search-input" type="text" oninput="OS.filterStartApps(this.value)" placeholder="Search apps, files, or settings..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-black/25 border border-white/10 text-sm focus:outline-none focus:border-blue-500" />
+          <input id="start-search-input" type="text" oninput="OS.filterStartApps(this.value)" placeholder="Search apps..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-black/25 border border-white/10 text-sm focus:outline-none focus:border-blue-500" />
           <svg class="absolute left-3 top-2.5 opacity-50" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
         </div>
 
-        <div class="text-xs font-semibold uppercase tracking-wider opacity-60 mb-2.5">All Applications</div>
+        <div class="text-xs font-semibold uppercase tracking-wider opacity-60 mb-2.5">Applications</div>
         <div id="start-apps-grid" class="grid grid-cols-3 gap-2 mb-4 max-h-60 overflow-y-auto"></div>
 
         <div class="pt-3 border-t border-white/10 flex items-center justify-between">
           <div class="flex items-center gap-2.5">
-            <div id="start-user-avatar" class="w-8 h-8 rounded-full bg-gradient-to-tr from-blue-500 to-purple-500 flex items-center justify-center text-xs font-bold text-white">AU</div>
+            <div id="start-user-avatar" class="w-8 h-8 rounded-full bg-gradient-to-tr from-blue-500 to-purple-500 flex items-center justify-center text-xs font-bold text-white">AM</div>
             <div>
               <div id="start-user-name" class="text-xs font-semibold">Alex Mercer</div>
-              <div class="text-[10px] opacity-60">Local Administrator</div>
+              <div class="text-[10px] opacity-60">Local User</div>
             </div>
           </div>
-          <button onclick="OS.openApp('settings'); OS.closePopovers();" class="p-2 rounded-xl hover:bg-white/10 transition" title="System Settings">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <button type="button" onclick="OS.openApp('settings'); OS.closePopovers();" class="p-2 rounded-xl hover:bg-white/10 transition" title="Settings">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
           </button>
         </div>
       </div>
 
       <!-- ==================== CONTROL CENTER / QUICK MODE SWITCHER ==================== -->
-      <div id="control-center" class="panel-pop panel-hidden glass-elevated absolute right-3 bottom-[66px] w-[320px] rounded-2xl p-4 z-[5500] shadow-2xl">
+      <div id="control-center" class="panel-pop panel-hidden glass-elevated absolute right-3 left-3 sm:left-auto sm:w-[320px] rounded-2xl p-4 z-[85] shadow-2xl">
         <div class="flex items-center justify-between mb-3">
-          <span class="text-xs font-semibold uppercase tracking-wider opacity-70">Device Form Factor</span>
-          <span id="cc-detected-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-medium">Auto: PC</span>
+          <span class="text-xs font-semibold uppercase tracking-wider opacity-75">Switch OS Mode</span>
+          <div class="flex items-center gap-2">
+            <span id="cc-detected-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-medium">Auto: PC</span>
+            <button type="button" onclick="OS.closePopovers()" class="w-6 h-6 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-xs">✕</button>
+          </div>
         </div>
 
         <!-- Instant Mode Switcher -->
-        <div class="grid grid-cols-3 gap-2 mb-4">
-          <button onclick="OS.setMode('pc')" id="cc-mode-pc" class="py-2.5 px-2 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 flex flex-col items-center gap-1 transition">
+        <div class="grid grid-cols-3 gap-2 mb-3.5">
+          <button type="button" onclick="OS.setMode('pc')" id="cc-mode-pc" class="py-2.5 px-2 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 flex flex-col items-center gap-1 transition">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
             <span class="text-[11px] font-medium">PC</span>
           </button>
-          <button onclick="OS.setMode('tablet')" id="cc-mode-tablet" class="py-2.5 px-2 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 flex flex-col items-center gap-1 transition">
+          <button type="button" onclick="OS.setMode('tablet')" id="cc-mode-tablet" class="py-2.5 px-2 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 flex flex-col items-center gap-1 transition">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2.5"/><circle cx="12" cy="18" r="1"/></svg>
             <span class="text-[11px] font-medium">Tablet</span>
           </button>
-          <button onclick="OS.setMode('phone')" id="cc-mode-phone" class="py-2.5 px-2 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 flex flex-col items-center gap-1 transition">
+          <button type="button" onclick="OS.setMode('phone')" id="cc-mode-phone" class="py-2.5 px-2 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 flex flex-col items-center gap-1 transition">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg>
             <span class="text-[11px] font-medium">Phone</span>
           </button>
@@ -690,15 +703,15 @@
 
         <!-- Quick Toggles -->
         <div class="grid grid-cols-2 gap-2 mb-3">
-          <button onclick="OS.toggleTheme()" id="cc-theme-btn" class="p-3 rounded-xl bg-white/10 hover:bg-white/15 flex items-center gap-2.5 text-left transition">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <button type="button" onclick="OS.toggleTheme()" id="cc-theme-btn" class="p-2.5 rounded-xl bg-white/10 hover:bg-white/15 flex items-center gap-2 text-left transition">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
             <div>
               <div class="text-xs font-semibold" id="cc-theme-label">Dark Mode</div>
               <div class="text-[10px] opacity-65">Tap to switch</div>
             </div>
           </button>
-          <button onclick="OS.toggleWifi()" id="cc-wifi-btn" class="p-3 rounded-xl bg-blue-600/30 border border-blue-400/30 flex items-center gap-2.5 text-left transition">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+          <button type="button" onclick="OS.toggleWifi()" id="cc-wifi-btn" class="p-2.5 rounded-xl bg-blue-600/30 border border-blue-400/30 flex items-center gap-2 text-left transition">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
             <div>
               <div class="text-xs font-semibold">Wi-Fi</div>
               <div class="text-[10px] opacity-75" id="cc-wifi-status">AuraNet 6E</div>
@@ -707,9 +720,9 @@
         </div>
 
         <!-- Brightness Slider -->
-        <div class="p-3 rounded-xl bg-white/5 border border-white/10">
-          <div class="flex justify-between text-[11px] mb-1.5">
-            <span class="opacity-75">Display Brightness</span>
+        <div class="p-2.5 rounded-xl bg-white/5 border border-white/10">
+          <div class="flex justify-between text-[11px] mb-1">
+            <span class="opacity-75">Brightness</span>
             <span id="cc-bright-val">100%</span>
           </div>
           <input type="range" min="45" max="100" value="100" oninput="OS.setBrightness(this.value)" class="w-full accent-blue-500 cursor-pointer" />
@@ -717,55 +730,45 @@
       </div>
 
       <!-- ==================== MOBILE APP SWITCHER OVERLAY ==================== -->
-      <div id="app-switcher-overlay" class="hidden absolute inset-0 z-[4800] bg-black/65 backdrop-blur-xl p-6 flex-col justify-between">
-        <div class="flex items-center justify-between pt-6">
-          <h3 class="text-base font-semibold text-white">Active Apps</h3>
-          <button onclick="OS.closeAllApps(); OS.toggleAppSwitcher(false);" class="text-xs px-3 py-1.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30">Clear All</button>
+      <div id="app-switcher-overlay" class="hidden absolute inset-0 z-[82] bg-black/75 backdrop-blur-xl p-5 flex-col justify-between" style="padding-top: calc(44px + var(--safe-top)); padding-bottom: calc(42px + var(--safe-bottom));">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-semibold text-white">Recent Apps</h3>
+          <button type="button" onclick="OS.closeAllApps(); OS.toggleAppSwitcher(false);" class="text-xs px-3 py-1.5 rounded-full bg-rose-500/25 text-rose-200 border border-rose-500/35">Clear All</button>
         </div>
-        <div id="app-switcher-cards" class="flex gap-4 overflow-x-auto py-6 items-center"></div>
-        <button onclick="OS.toggleAppSwitcher(false)" class="mx-auto px-6 py-2 rounded-full bg-white/15 text-white text-xs font-medium">Close Switcher</button>
+        <div id="app-switcher-cards" class="flex gap-3.5 overflow-x-auto py-4 items-center px-1"></div>
+        <button type="button" onclick="OS.toggleAppSwitcher(false)" class="mx-auto px-6 py-2.5 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs font-semibold">Done</button>
       </div>
 
       <!-- Brightness Dimmer Layer -->
-      <div id="brightness-overlay" class="fixed inset-0 bg-black pointer-events-none z-[8000] opacity-0 transition-opacity"></div>
+      <div id="brightness-overlay" class="fixed inset-0 bg-black pointer-events-none z-[8800] opacity-0 transition-opacity"></div>
 
     </div>
   </div>
 
 <script>
-/**
- * AuraOS — Complete Single-File Adaptive Operating System
- * Architecture:
- *  - OS State & Persistence (localStorage)
- *  - Adaptive Form Factor Engine (PC / Tablet / Phone auto-detect + seamless live switching)
- *  - Unified Window Manager (Pointer drag/resize, z-index focus, spring open/minimize/close)
- *  - Virtual File System (shared between File Manager, Notes, Terminal, Paint)
- *  - 9 Self-Contained Working Applications
- */
-
 const APPS = [
   { id: 'files', name: 'Files', color: 'from-sky-400 to-blue-600', dock: true, icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>` },
   { id: 'browser', name: 'Browser', color: 'from-indigo-400 to-purple-600', dock: true, icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>` },
   { id: 'notes', name: 'Notes', color: 'from-amber-400 to-orange-500', dock: true, icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>` },
-  { id: 'terminal', name: 'Terminal', color: 'from-slate-700 to-slate-950', dock: true, icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>` },
+  { id: 'settings', name: 'Settings', color: 'from-slate-500 to-zinc-700', dock: true, icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>` },
+  { id: 'terminal', name: 'Terminal', color: 'from-slate-700 to-slate-950', dock: false, icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>` },
   { id: 'calculator', name: 'Calculator', color: 'from-emerald-400 to-teal-600', dock: false, icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="10" y2="11"/><line x1="14" y1="11" x2="16" y2="11"/><line x1="8" y1="15" x2="10" y2="15"/><line x1="14" y1="15" x2="16" y2="15"/></svg>` },
   { id: 'music', name: 'Aura Music', color: 'from-pink-500 to-rose-600', dock: false, icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>` },
   { id: 'paint', name: 'Sketch Studio', color: 'from-fuchsia-500 to-violet-600', dock: false, icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>` },
-  { id: 'arcade', name: 'Snake Arcade', color: 'from-lime-400 to-green-600', dock: false, icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="4"/><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><circle cx="15" cy="11" r="1" fill="white"/><circle cx="18" cy="13" r="1" fill="white"/></svg>` },
-  { id: 'settings', name: 'Settings', color: 'from-slate-500 to-zinc-700', dock: true, icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>` }
+  { id: 'arcade', name: 'Snake Arcade', color: 'from-lime-400 to-green-600', dock: false, icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="4"/><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><circle cx="15" cy="11" r="1" fill="white"/><circle cx="18" cy="13" r="1" fill="white"/></svg>` }
 ];
 
 const DEFAULT_FS = {
   '/': { type: 'dir', children: ['Documents', 'Pictures', 'Downloads', 'System'] },
   '/Documents': { type: 'dir', children: ['Welcome.txt', 'Project_Plan.txt'] },
-  '/Documents/Welcome.txt': { type: 'file', content: 'Welcome to AuraOS!\n\nThis operating system automatically adapts between Desktop PC, Tablet, and Phone form factors.\nTry opening the Control Center in the taskbar/status bar to switch modes live!' },
-  '/Documents/Project_Plan.txt': { type: 'file', content: 'AuraOS Roadmap:\n1. Adaptive Multi-Device Shell [DONE]\n2. Web Audio Synthesizer [DONE]\n3. Virtual File System & Terminal [DONE]' },
+  '/Documents/Welcome.txt': { type: 'file', content: 'Welcome to AuraOS!\n\nThis operating system automatically adapts between Desktop PC, Tablet, and Phone form factors.\nTap Mode in the top or bottom bar to switch layouts anytime!' },
+  '/Documents/Project_Plan.txt': { type: 'file', content: 'AuraOS Roadmap:\n1. Adaptive Multi-Device Shell [DONE]\n2. Mobile Touch & Safe-Area Engine [DONE]\n3. Virtual File System & Terminal [DONE]' },
   '/Pictures': { type: 'dir', children: ['Aurora_Notes.txt'] },
-  '/Pictures/Aurora_Notes.txt': { type: 'file', content: 'Tip: Use Sketch Studio to draw artwork and export PNG snapshots.' },
+  '/Pictures/Aurora_Notes.txt': { type: 'file', content: 'Tip: Use Sketch Studio to draw with touch or mouse and export PNG snapshots.' },
   '/Downloads': { type: 'dir', children: ['Release_Notes.txt'] },
-  '/Downloads/Release_Notes.txt': { type: 'file', content: 'AuraOS v2.6 Adaptive Edition\nZero external dependencies. Pure Web Standards.' },
+  '/Downloads/Release_Notes.txt': { type: 'file', content: 'AuraOS v2.7 Adaptive Mobile Edition\nZero external dependencies. Pure Web Standards.' },
   '/System': { type: 'dir', children: ['kernel.cfg'] },
-  '/System/kernel.cfg': { type: 'file', content: 'KERNEL=AuraAdaptive-2.6\nGRAPHICS=GlassCompositor\nAUDIO=WebAudioSynth' }
+  '/System/kernel.cfg': { type: 'file', content: 'KERNEL=AuraAdaptive-2.7\nGRAPHICS=GlassCompositor\nAUDIO=WebAudioSynth' }
 };
 
 const OS = {
@@ -782,22 +785,20 @@ const OS = {
     fs: JSON.parse(JSON.stringify(DEFAULT_FS)),
     notes: [
       { id: 'n1', title: 'Welcome to AuraOS', body: 'Welcome to AuraOS! Switch between PC, Tablet, and Phone modes anytime via the Control Center.', updated: 'Just now' },
-      { id: 'n2', title: 'Shopping & Tasks', body: '- Test Terminal commands (neofetch, ls)\n- Try the Web Audio Lo-Fi Synthesizer\n- Play Snake Arcade', updated: 'Today' }
+      { id: 'n2', title: 'Tasks & Ideas', body: '- Test Terminal quick chips\n- Try Aura Music Web Audio synth\n- Play Snake Arcade with touch D-pad', updated: 'Today' }
     ]
   },
 
   windows: [],
-  zCounter: 1100,
+  zCounter: 52,
   oobeStep: 0,
   audioCtx: null,
-  musicTimer: null,
 
   /* -------------------- INITIALIZATION & DETECTION -------------------- */
   init() {
     this.loadState();
     this.state.detectedMode = this.detectFormFactor();
 
-    // Update OOBE hardware badge
     const resEl = document.getElementById('oobe-res');
     if (resEl) resEl.textContent = `${window.innerWidth}×${window.innerHeight}`;
     const recBadge = document.getElementById(`badge-rec-${this.state.detectedMode}`);
@@ -817,7 +818,6 @@ const OS = {
     this.startClock();
     this.runBootSequence();
 
-    // Responsive listener if user has not manually locked a mode
     window.addEventListener('resize', () => {
       this.constrainWindowsToViewport();
     });
@@ -833,7 +833,7 @@ const OS = {
 
   loadState() {
     try {
-      const raw = localStorage.getItem('aura_os_state_v1');
+      const raw = localStorage.getItem('aura_os_state_v2');
       if (raw) {
         const saved = JSON.parse(raw);
         this.state = { ...this.state, ...saved };
@@ -848,7 +848,7 @@ const OS = {
 
   saveState() {
     try {
-      localStorage.setItem('aura_os_state_v1', JSON.stringify(this.state));
+      localStorage.setItem('aura_os_state_v2', JSON.stringify(this.state));
     } catch (e) {
       console.warn('State save warning:', e);
     }
@@ -860,8 +860,8 @@ const OS = {
     const bootScreen = document.getElementById('boot-screen');
 
     const steps = [
-      { pct: 35, text: `Detected ${this.state.detectedMode.toUpperCase()} environment...` },
-      { pct: 70, text: 'Mounting virtual file system & compositor...' },
+      { pct: 40, text: `Detected ${this.state.detectedMode.toUpperCase()} display...` },
+      { pct: 75, text: 'Initializing adaptive compositor...' },
       { pct: 100, text: 'Ready.' }
     ];
 
@@ -869,7 +869,7 @@ const OS = {
       setTimeout(() => {
         bar.style.width = s.pct + '%';
         status.textContent = s.text;
-      }, (idx + 1) * 320);
+      }, (idx + 1) * 280);
     });
 
     setTimeout(() => {
@@ -879,10 +879,10 @@ const OS = {
         if (!this.state.setupComplete) {
           this.showOOBE();
         } else {
-          this.toast(`Welcome back, ${this.state.userName} (${this.state.mode.toUpperCase()} Mode)`);
+          this.toast(`Welcome back, ${this.state.userName} (${this.state.mode.toUpperCase()})`);
         }
-      }, 650);
-    }, 1250);
+      }, 500);
+    }, 1100);
   },
 
   /* -------------------- OOBE SETUP WIZARD -------------------- */
@@ -916,15 +916,15 @@ const OS = {
       if (i === step) {
         el.classList.remove('hidden');
         dot.classList.add('bg-blue-500', 'w-5');
-        dot.classList.remove('bg-slate-600', 'w-2.5');
+        dot.classList.remove('bg-slate-600', 'w-2');
       } else {
         el.classList.add('hidden');
         dot.classList.remove('bg-blue-500', 'w-5');
-        dot.classList.add('bg-slate-600', 'w-2.5');
+        dot.classList.add('bg-slate-600', 'w-2');
       }
     }
     if (step === 3) {
-      setTimeout(() => this.finishOOBE(false), 1100);
+      setTimeout(() => this.finishOOBE(false), 900);
     }
   },
 
@@ -938,7 +938,7 @@ const OS = {
   setAvatarGradient(grad) {
     this.state.avatarGrad = grad;
     const prev = document.getElementById('oobe-avatar-preview');
-    prev.className = `w-20 h-20 rounded-full bg-gradient-to-tr ${grad} flex items-center justify-center text-2xl font-bold text-white shadow-xl shrink-0`;
+    prev.className = `w-16 h-16 rounded-full bg-gradient-to-tr ${grad} flex items-center justify-center text-xl font-bold text-white shadow-xl shrink-0`;
     this.applyProfileUI();
   },
 
@@ -952,16 +952,16 @@ const OS = {
     this.saveState();
     const oobe = document.getElementById('oobe-screen');
     oobe.style.opacity = '0';
-    oobe.style.transition = 'opacity 0.4s ease';
+    oobe.style.transition = 'opacity 0.35s ease';
     setTimeout(() => {
       oobe.classList.add('hidden');
       oobe.classList.remove('flex');
       this.toast(`AuraOS ready in ${this.state.mode.toUpperCase()} Mode`);
-    }, 400);
+    }, 350);
   },
 
   resetOS() {
-    localStorage.removeItem('aura_os_state_v1');
+    localStorage.removeItem('aura_os_state_v2');
     location.reload();
   },
 
@@ -978,10 +978,11 @@ const OS = {
     const tabletHome = document.getElementById('tablet-home-screen');
     const tabletDock = document.getElementById('tablet-dock-wrapper');
     const phoneHome = document.getElementById('phone-home-screen');
-    const phoneDock = document.getElementById('phone-dock-wrapper');
+    const phoneDockContainer = document.getElementById('phone-dock-container');
+    const phoneGestureBar = document.getElementById('phone-gesture-bar');
     const cc = document.getElementById('control-center');
 
-    // Reset visibility
+    // Reset all shell chrome cleanly
     pcDesktop.classList.add('hidden');
     pcTaskbar.classList.add('hidden');
     mobileBar.classList.add('hidden');
@@ -994,8 +995,10 @@ const OS = {
     tabletDock.classList.remove('flex');
     phoneHome.classList.add('hidden');
     phoneHome.classList.remove('flex');
-    phoneDock.classList.add('hidden');
-    phoneDock.classList.remove('flex');
+    phoneDockContainer.classList.add('hidden');
+    phoneDockContainer.classList.remove('flex');
+    phoneGestureBar.classList.add('hidden');
+    phoneGestureBar.classList.remove('flex');
 
     if (mode === 'pc') {
       pcDesktop.classList.remove('hidden');
@@ -1005,13 +1008,13 @@ const OS = {
     } else if (mode === 'tablet') {
       mobileBar.classList.remove('hidden');
       mobileBar.classList.add('flex');
-      document.getElementById('mobile-mode-pill').textContent = 'Tablet OS';
+      document.getElementById('mobile-mode-pill').textContent = 'Tablet';
       tabletHome.classList.remove('hidden');
       tabletHome.classList.add('flex');
       tabletDock.classList.remove('hidden');
       tabletDock.classList.add('flex');
       cc.style.bottom = 'auto';
-      cc.style.top = '42px';
+      cc.style.top = 'calc(44px + var(--safe-top))';
     } else if (mode === 'phone') {
       mobileBar.classList.remove('hidden');
       mobileBar.classList.add('flex');
@@ -1020,10 +1023,12 @@ const OS = {
       document.getElementById('mobile-mode-pill').textContent = 'Phone';
       phoneHome.classList.remove('hidden');
       phoneHome.classList.add('flex');
-      phoneDock.classList.remove('hidden');
-      phoneDock.classList.add('flex');
+      phoneDockContainer.classList.remove('hidden');
+      phoneDockContainer.classList.add('flex');
+      phoneGestureBar.classList.remove('hidden');
+      phoneGestureBar.classList.add('flex');
       cc.style.bottom = 'auto';
-      cc.style.top = '42px';
+      cc.style.top = 'calc(44px + var(--safe-top))';
     }
 
     // Highlight active mode button in Control Center
@@ -1040,11 +1045,18 @@ const OS = {
       }
     });
 
-    // Un-minimize top window on mobile if active
-    if (mode !== 'pc' && this.windows.length > 0) {
-      const topWin = this.windows[this.windows.length - 1];
-      if (!topWin.minimized) {
-        this.focusWindow(topWin.id);
+    // In Phone mode, ensure only the top active window is visible so background windows never intercept touch
+    if (mode === 'phone') {
+      const visibleWins = this.windows.filter(w => !w.minimized);
+      if (visibleWins.length > 0) {
+        const top = visibleWins[visibleWins.length - 1];
+        this.windows.forEach(w => {
+          if (w.id !== top.id) {
+            w.minimized = true;
+            w.el.classList.add('win-minimized');
+          }
+        });
+        this.focusWindow(top.id);
       }
     }
 
@@ -1150,14 +1162,14 @@ const OS = {
   toast(msg) {
     const area = document.getElementById('os-toast-area');
     const el = document.createElement('div');
-    el.className = 'os-toast glass-elevated px-4 py-2 rounded-full text-xs font-medium shadow-xl border border-white/15 flex items-center gap-2';
-    el.innerHTML = `<span class="w-2 h-2 rounded-full bg-sky-400"></span><span>${msg}</span>`;
+    el.className = 'os-toast glass-elevated px-4 py-2 rounded-full text-xs font-medium shadow-xl border border-white/15 flex items-center gap-2 text-center';
+    el.innerHTML = `<span class="w-2 h-2 rounded-full bg-sky-400 shrink-0"></span><span class="truncate">${msg}</span>`;
     area.appendChild(el);
     setTimeout(() => {
       el.style.opacity = '0';
-      el.style.transition = 'opacity 0.3s ease';
-      setTimeout(() => el.remove(), 300);
-    }, 2600);
+      el.style.transition = 'opacity 0.25s ease';
+      setTimeout(() => el.remove(), 250);
+    }, 2400);
   },
 
   /* -------------------- LAUNCHERS, DOCKS & POPOVERS -------------------- */
@@ -1179,6 +1191,7 @@ const OS = {
     APPS.forEach(app => {
       // 1. PC Desktop Icon
       const dIcon = document.createElement('button');
+      dIcon.type = 'button';
       dIcon.className = 'app-tile flex flex-col items-center gap-1.5 p-2.5 rounded-2xl hover:bg-white/10 w-24 text-center group';
       dIcon.onclick = () => this.openApp(app.id);
       dIcon.innerHTML = `
@@ -1191,6 +1204,7 @@ const OS = {
 
       // 2. Start Menu Icon
       const sIcon = document.createElement('button');
+      sIcon.type = 'button';
       sIcon.className = 'start-app-item app-tile flex flex-col items-center gap-1.5 p-2.5 rounded-xl hover:bg-white/10 text-center';
       sIcon.dataset.name = app.name.toLowerCase();
       sIcon.onclick = () => { this.openApp(app.id); this.closePopovers(); };
@@ -1204,6 +1218,7 @@ const OS = {
 
       // 3. Tablet Home Grid
       const tIcon = document.createElement('button');
+      tIcon.type = 'button';
       tIcon.className = 'app-tile flex flex-col items-center gap-2 text-center';
       tIcon.onclick = () => this.openApp(app.id);
       tIcon.innerHTML = `
@@ -1216,19 +1231,21 @@ const OS = {
 
       // 4. Phone Home Grid
       const pIcon = document.createElement('button');
-      pIcon.className = 'app-tile flex flex-col items-center gap-1.5 text-center';
+      pIcon.type = 'button';
+      pIcon.className = 'app-tile flex flex-col items-center gap-1.5 text-center py-1';
       pIcon.onclick = () => this.openApp(app.id);
       pIcon.innerHTML = `
         <div class="w-14 h-14 rounded-[18px] bg-gradient-to-br ${app.color} flex items-center justify-center shadow-lg">
           ${app.icon}
         </div>
-        <span class="text-[11px] font-medium text-white drop-shadow truncate w-16">${app.name}</span>
+        <span class="text-[11px] font-medium text-white drop-shadow truncate w-full px-0.5">${app.name}</span>
       `;
       phoneGrid.appendChild(pIcon);
 
-      // 5. Tablet & Phone Docks (pinned apps)
+      // 5. Tablet & Phone Docks (4 pinned apps)
       if (app.dock) {
         const tdBtn = document.createElement('button');
+        tdBtn.type = 'button';
         tdBtn.className = 'app-tile relative w-12 h-12 rounded-2xl bg-gradient-to-br ' + app.color + ' flex items-center justify-center shadow-lg';
         tdBtn.title = app.name;
         tdBtn.onclick = () => this.openApp(app.id);
@@ -1236,6 +1253,7 @@ const OS = {
         tabletDock.appendChild(tdBtn);
 
         const pdBtn = document.createElement('button');
+        pdBtn.type = 'button';
         pdBtn.className = 'app-tile relative w-12 h-12 rounded-2xl bg-gradient-to-br ' + app.color + ' flex items-center justify-center shadow-lg';
         pdBtn.title = app.name;
         pdBtn.onclick = () => this.openApp(app.id);
@@ -1285,7 +1303,7 @@ const OS = {
     }
   },
 
-  /* -------------------- WINDOW MANAGER (OPEN / FOCUS / DRAG / RESIZE / CLOSE) -------------------- */
+  /* -------------------- WINDOW MANAGER -------------------- */
   openApp(appId, params = {}) {
     this.closePopovers();
     this.toggleAppSwitcher(false);
@@ -1293,7 +1311,17 @@ const OS = {
     const app = APPS.find(a => a.id === appId);
     if (!app) return;
 
-    // Check if single-instance app already open
+    // In Phone mode, minimize other open apps cleanly so only one full-screen app card is active
+    if (this.state.mode === 'phone') {
+      this.windows.forEach(w => {
+        if (w.appId !== appId && !w.minimized) {
+          w.minimized = true;
+          w.el.classList.add('win-minimized');
+        }
+      });
+    }
+
+    // Reuse existing instance if already open
     const existing = this.windows.find(w => w.appId === appId);
     if (existing) {
       if (existing.minimized) {
@@ -1310,16 +1338,15 @@ const OS = {
     const winId = 'win-' + Date.now() + '-' + Math.floor(Math.random() * 1000);
     const layer = document.getElementById('windows-layer');
 
-    // Cascade default PC window geometry
-    const offset = (this.windows.length % 6) * 28;
-    const defaultW = Math.min(760, window.innerWidth - 40);
-    const defaultH = Math.min(520, window.innerHeight - 100);
-    const left = Math.max(20, Math.min(90 + offset, window.innerWidth - defaultW - 20));
-    const top = Math.max(20, Math.min(48 + offset, window.innerHeight - defaultH - 70));
+    const offset = (this.windows.length % 6) * 26;
+    const defaultW = Math.min(760, window.innerWidth - 36);
+    const defaultH = Math.min(520, window.innerHeight - 96);
+    const left = Math.max(16, Math.min(84 + offset, window.innerWidth - defaultW - 16));
+    const top = Math.max(16, Math.min(44 + offset, window.innerHeight - defaultH - 68));
 
     const winEl = document.createElement('section');
     winEl.id = winId;
-    winEl.className = 'os-window pointer-events-auto win-opening';
+    winEl.className = 'os-window win-opening';
     winEl.style.left = `${left}px`;
     winEl.style.top = `${top}px`;
     winEl.style.width = `${defaultW}px`;
@@ -1328,33 +1355,37 @@ const OS = {
 
     winEl.innerHTML = `
       <div class="win-titlebar h-11 px-3.5 flex items-center justify-between border-b border-white/10 shrink-0 cursor-grab active:cursor-grabbing" style="background: var(--win-header);">
-        <div class="flex items-center gap-2.5 pointer-events-none">
-          <div class="w-6 h-6 rounded-lg bg-gradient-to-br ${app.color} flex items-center justify-center scale-90">
+        <div class="flex items-center gap-2.5 pointer-events-none min-w-0">
+          <div class="w-6 h-6 rounded-lg bg-gradient-to-br ${app.color} flex items-center justify-center scale-90 shrink-0">
             ${app.icon}
           </div>
-          <span class="text-xs font-semibold tracking-tight">${app.name}</span>
+          <span class="text-xs font-semibold tracking-tight truncate">${app.name}</span>
         </div>
 
-        <div class="flex items-center gap-1.5">
+        <div class="flex items-center gap-1.5 shrink-0">
           <!-- Tablet Split Toggle -->
-          <button onclick="OS.toggleTabletSplit('${winId}')" class="hidden tablet-only-btn px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] font-medium transition" title="Toggle Split View">
+          <button type="button" onclick="OS.toggleTabletSplit('${winId}')" class="tablet-only-btn px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-medium transition" title="Toggle Split View">
             Split
           </button>
-          <!-- Minimize -->
-          <button onclick="OS.minimizeWindow('${winId}')" class="w-7 h-7 rounded-lg hover:bg-white/15 flex items-center justify-center transition" title="Minimize">
+          <!-- Phone Minimize to Home -->
+          <button type="button" onclick="OS.minimizeWindow('${winId}')" class="phone-only-btn px-2.5 py-1 rounded-lg bg-white/10 active:bg-white/20 text-[11px] font-medium transition">
+            Home
+          </button>
+          <!-- PC Minimize -->
+          <button type="button" onclick="OS.minimizeWindow('${winId}')" class="pc-only-btn w-7 h-7 rounded-lg hover:bg-white/15 flex items-center justify-center transition" title="Minimize">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="5" y1="12" x2="19" y2="12"/></svg>
           </button>
-          <!-- Maximize (PC) -->
-          <button onclick="OS.toggleMaximizeWindow('${winId}')" class="pc-only-btn w-7 h-7 rounded-lg hover:bg-white/15 flex items-center justify-center transition" title="Maximize">
+          <!-- PC Maximize -->
+          <button type="button" onclick="OS.toggleMaximizeWindow('${winId}')" class="pc-only-btn w-7 h-7 rounded-lg hover:bg-white/15 flex items-center justify-center transition" title="Maximize">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>
           </button>
-          <!-- Close -->
-          <button onclick="OS.closeWindow('${winId}')" class="w-7 h-7 rounded-lg hover:bg-rose-500 hover:text-white flex items-center justify-center transition" title="Close">
+          <!-- Close Button (All Modes) -->
+          <button type="button" onclick="OS.closeWindow('${winId}')" class="w-7 h-7 rounded-lg bg-white/5 hover:bg-rose-500 active:bg-rose-600 hover:text-white flex items-center justify-center transition" title="Close App">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
           </button>
         </div>
       </div>
-      <div class="win-body flex-1 overflow-hidden relative flex flex-col"></div>
+      <div class="win-body flex-1 overflow-hidden relative flex flex-col min-h-0"></div>
       <div class="resize-handle" title="Resize"></div>
     `;
 
@@ -1371,18 +1402,15 @@ const OS = {
     };
     this.windows.push(winObj);
 
-    // Mount App Content
     const bodyEl = winEl.querySelector('.win-body');
     if (Apps[appId] && Apps[appId].mount) {
       Apps[appId].mount(bodyEl, winId, params);
     }
 
-    // Bind Focus, Drag, and Resize
     winEl.addEventListener('pointerdown', () => this.focusWindow(winId));
     this.bindWindowDrag(winObj);
     this.bindWindowResize(winObj);
 
-    // Trigger Spring Open Animation
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
         winEl.classList.remove('win-opening');
@@ -1396,10 +1424,12 @@ const OS = {
   focusWindow(winId) {
     const win = this.windows.find(w => w.id === winId);
     if (!win) return;
-    win.el.style.zIndex = ++this.zCounter;
-    // Move to end of windows array to track MRU
+    // Keep window zIndex bounded between 51 and 59 so top bar (60) and bottom bar (70-75) always remain clickable
     this.windows = this.windows.filter(w => w.id !== winId);
     this.windows.push(win);
+    this.windows.forEach((w, i) => {
+      w.el.style.zIndex = 51 + Math.min(i, 8);
+    });
     this.updateTaskbar();
   },
 
@@ -1442,7 +1472,7 @@ const OS = {
 
     setTimeout(() => {
       if (win.el && win.el.parentNode) win.el.remove();
-    }, 300);
+    }, 280);
   },
 
   closeAllApps() {
@@ -1471,17 +1501,26 @@ const OS = {
       return;
     }
 
+    this.closePopovers();
     const cards = document.getElementById('app-switcher-cards');
     cards.innerHTML = '';
 
     if (this.windows.length === 0) {
-      cards.innerHTML = `<div class="text-slate-400 text-sm mx-auto">No active applications</div>`;
+      cards.innerHTML = `<div class="text-slate-400 text-sm mx-auto">No recent applications</div>`;
     } else {
       this.windows.forEach(w => {
         const app = APPS.find(a => a.id === w.appId);
         const card = document.createElement('div');
-        card.className = 'shrink-0 w-52 h-72 rounded-3xl glass-elevated p-4 flex flex-col justify-between border border-white/20 shadow-2xl cursor-pointer hover:scale-105 transition';
+        card.className = 'shrink-0 w-44 h-64 rounded-3xl glass-elevated p-4 flex flex-col justify-between border border-white/20 shadow-2xl cursor-pointer active:scale-95 transition';
         card.onclick = () => {
+          if (this.state.mode === 'phone') {
+            this.windows.forEach(other => {
+              if (other.id !== w.id) {
+                other.minimized = true;
+                other.el.classList.add('win-minimized');
+              }
+            });
+          }
           w.minimized = false;
           w.el.classList.remove('win-minimized');
           this.focusWindow(w.id);
@@ -1489,16 +1528,16 @@ const OS = {
         };
         card.innerHTML = `
           <div class="flex items-center justify-between">
-            <div class="flex items-center gap-2">
-              <div class="w-7 h-7 rounded-xl bg-gradient-to-br ${app.color} flex items-center justify-center scale-75">${app.icon}</div>
-              <span class="text-xs font-semibold text-white">${app.name}</span>
+            <div class="flex items-center gap-2 min-w-0">
+              <div class="w-6 h-6 rounded-lg bg-gradient-to-br ${app.color} flex items-center justify-center scale-75 shrink-0">${app.icon}</div>
+              <span class="text-xs font-semibold text-white truncate">${app.name}</span>
             </div>
-            <button onclick="event.stopPropagation(); OS.closeWindow('${w.id}'); OS.toggleAppSwitcher(true);" class="w-6 h-6 rounded-full bg-white/10 hover:bg-rose-500 text-white flex items-center justify-center text-xs">✕</button>
+            <button type="button" onclick="event.stopPropagation(); OS.closeWindow('${w.id}'); OS.toggleAppSwitcher(true);" class="w-6 h-6 rounded-full bg-white/15 hover:bg-rose-500 text-white flex items-center justify-center text-xs shrink-0">✕</button>
           </div>
-          <div class="my-auto mx-auto w-16 h-16 rounded-2xl bg-gradient-to-br ${app.color} flex items-center justify-center shadow-lg">
+          <div class="my-auto mx-auto w-14 h-14 rounded-2xl bg-gradient-to-br ${app.color} flex items-center justify-center shadow-lg">
             ${app.icon}
           </div>
-          <div class="text-[11px] text-center text-slate-300">Tap to resume</div>
+          <div class="text-[11px] text-center text-slate-300">Tap to open</div>
         `;
         cards.appendChild(card);
       });
@@ -1513,7 +1552,6 @@ const OS = {
     if (!bar) return;
     bar.innerHTML = '';
 
-    // Show pinned apps + any open non-pinned apps
     const shownIds = new Set(APPS.filter(a => a.dock).map(a => a.id));
     this.windows.forEach(w => shownIds.add(w.appId));
 
@@ -1525,6 +1563,7 @@ const OS = {
       const isFocused = openWin && topWin && topWin.id === openWin.id && !openWin.minimized;
 
       const btn = document.createElement('button');
+      btn.type = 'button';
       btn.className = `relative flex items-center gap-2 px-2.5 py-1.5 rounded-xl transition ${isFocused ? 'bg-white/15 shadow-inner' : 'hover:bg-white/10'}`;
       btn.title = app.name;
       btn.onclick = () => {
@@ -1639,7 +1678,7 @@ const OS = {
 };
 
 /* ============================================================================
-   BUILT-IN APPLICATIONS
+   TOUCH-FIRST BUILT-IN APPLICATIONS
    ============================================================================ */
 const Apps = {
   /* -------------------- 1. FILE MANAGER -------------------- */
@@ -1655,21 +1694,21 @@ const Apps = {
       const items = dir.children || [];
 
       container.innerHTML = `
-        <div class="flex flex-col h-full text-sm">
-          <!-- Toolbar -->
-          <div class="px-3.5 py-2.5 border-b border-white/10 flex flex-wrap items-center justify-between gap-2 bg-black/15">
-            <div class="flex items-center gap-1.5">
-              <button id="fm-up-btn" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-medium disabled:opacity-40" ${this.currentPath === '/' ? 'disabled' : ''}>← Back</button>
-              <span class="font-mono-code text-xs px-2.5 py-1 rounded-lg bg-black/25 border border-white/10">${this.currentPath}</span>
+        <div class="flex flex-col h-full text-sm overflow-hidden">
+          <!-- Responsive Toolbar -->
+          <div class="px-3 py-2.5 border-b border-white/10 flex flex-wrap items-center justify-between gap-2 bg-black/15 shrink-0">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <button type="button" id="fm-up-btn" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 text-xs font-medium disabled:opacity-40 shrink-0" ${this.currentPath === '/' ? 'disabled' : ''}>← Back</button>
+              <span class="font-mono-code text-xs px-2.5 py-1.5 rounded-xl bg-black/25 border border-white/10 truncate">${this.currentPath}</span>
             </div>
-            <div class="flex items-center gap-1.5">
-              <button id="fm-new-folder" class="px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-400/30 text-xs font-medium">+ Folder</button>
-              <button id="fm-new-file" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-400/30 text-xs font-medium">+ Text File</button>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" id="fm-new-folder" class="px-2.5 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 active:scale-95 text-sky-300 border border-sky-400/30 text-xs font-medium">+ Folder</button>
+              <button type="button" id="fm-new-file" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 active:scale-95 text-emerald-300 border border-emerald-400/30 text-xs font-medium">+ File</button>
             </div>
           </div>
 
-          <!-- Content Area -->
-          <div class="flex-1 overflow-y-auto p-4 grid grid-cols-2 sm:grid-cols-4 gap-3 content-start" id="fm-grid"></div>
+          <!-- Adaptive List on Phone, Grid on Tablet/PC -->
+          <div class="flex-1 overflow-y-auto p-3 sm:p-4 grid grid-cols-1 sm:grid-cols-3 md:grid-cols-4 gap-2.5 content-start" id="fm-grid"></div>
         </div>
       `;
 
@@ -1683,16 +1722,19 @@ const Apps = {
           const isDir = node && node.type === 'dir';
 
           const card = document.createElement('div');
-          card.className = 'group relative p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 flex flex-col items-center text-center cursor-pointer transition';
+          card.className = 'group relative p-3 rounded-2xl bg-white/5 hover:bg-white/10 active:bg-white/15 border border-white/10 flex sm:flex-col items-center sm:text-center gap-3 sm:gap-2 cursor-pointer transition';
           card.innerHTML = `
-            <div class="mb-2 ${isDir ? 'text-sky-400' : 'text-amber-300'}">
+            <div class="shrink-0 ${isDir ? 'text-sky-400' : 'text-amber-300'}">
               ${isDir
-                ? `<svg width="36" height="36" viewBox="0 0 24 24" fill="currentColor" fill-opacity="0.25" stroke="currentColor" stroke-width="1.8"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>`
-                : `<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>`
+                ? `<svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor" fill-opacity="0.25" stroke="currentColor" stroke-width="1.8"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>`
+                : `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>`
               }
             </div>
-            <div class="text-xs font-medium truncate w-full">${name}</div>
-            <button data-del="${name}" class="opacity-0 group-hover:opacity-100 absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-rose-500/80 text-white text-[11px] flex items-center justify-center transition" title="Delete">✕</button>
+            <div class="flex-1 min-w-0 text-left sm:text-center w-full">
+              <div class="text-xs font-medium truncate">${name}</div>
+              <div class="text-[10px] opacity-55 sm:hidden">${isDir ? 'Folder' : 'Text Document'}</div>
+            </div>
+            <button type="button" data-del="${name}" class="sm:opacity-0 sm:group-hover:opacity-100 sm:absolute sm:top-1.5 sm:right-1.5 w-7 h-7 rounded-full bg-rose-500/25 hover:bg-rose-500 text-rose-200 hover:text-white text-xs flex items-center justify-center shrink-0 transition" title="Delete">✕</button>
           `;
 
           card.onclick = (e) => {
@@ -1759,10 +1801,11 @@ const Apps = {
     }
   },
 
-  /* -------------------- 2. NOTES / TEXT EDITOR -------------------- */
+  /* -------------------- 2. NOTES / TEXT EDITOR (MOBILE VIEW TOGGLE) -------------------- */
   notes: {
     activeNoteId: null,
     activeFsPath: null,
+    mobileShowEditor: false,
     instances: {},
 
     mount(container, winId, params) {
@@ -1772,6 +1815,7 @@ const Apps = {
       } else {
         this.activeFsPath = null;
         this.activeNoteId = OS.state.notes[0]?.id || null;
+        this.mobileShowEditor = false;
         this.render(container);
       }
     },
@@ -1782,6 +1826,7 @@ const Apps = {
       const file = OS.state.fs[filePath];
       if (!file) return;
       this.activeFsPath = filePath;
+      this.mobileShowEditor = true;
       this.render(container);
     },
 
@@ -1803,27 +1848,30 @@ const Apps = {
         }
       }
 
+      const showEditorOnMobile = this.mobileShowEditor;
+
       container.innerHTML = `
-        <div class="flex h-full text-sm overflow-hidden">
-          <!-- Sidebar -->
-          <div class="w-44 sm:w-52 border-r border-white/10 bg-black/15 flex flex-col shrink-0">
-            <div class="p-2.5 border-b border-white/10 flex items-center justify-between">
-              <span class="text-xs font-semibold opacity-75">My Notes</span>
-              <button id="note-add-btn" class="px-2 py-1 rounded-lg bg-amber-500/20 text-amber-300 text-xs font-semibold hover:bg-amber-500/30">+ New</button>
+        <div class="flex h-full text-sm overflow-hidden relative">
+          <!-- Sidebar (Full width on mobile when browsing list, fixed sidebar on sm+) -->
+          <div class="${showEditorOnMobile ? 'hidden sm:flex' : 'flex'} w-full sm:w-52 border-r border-white/10 bg-black/15 flex-col shrink-0">
+            <div class="p-3 border-b border-white/10 flex items-center justify-between">
+              <span class="text-xs font-semibold opacity-75">All Notes (${notes.length})</span>
+              <button type="button" id="note-add-btn" class="px-3 py-1.5 rounded-xl bg-amber-500/20 text-amber-300 text-xs font-semibold hover:bg-amber-500/30 active:scale-95">+ New Note</button>
             </div>
-            <div class="flex-1 overflow-y-auto p-1.5 space-y-1" id="notes-list"></div>
+            <div class="flex-1 overflow-y-auto p-2 space-y-1.5" id="notes-list"></div>
           </div>
 
-          <!-- Editor -->
-          <div class="flex-1 flex flex-col overflow-hidden">
-            <div class="px-4 py-2.5 border-b border-white/10 flex items-center justify-between gap-2">
-              <input id="note-title-inp" type="text" value="${title.replace(/"/g, '&quot;')}" ${isFs ? 'readonly' : ''} class="bg-transparent font-semibold text-base focus:outline-none w-full" placeholder="Note title..." />
-              <button id="note-export-btn" class="shrink-0 px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-medium">Download .txt</button>
+          <!-- Editor (Full width on mobile when editing, flex-1 on sm+) -->
+          <div class="${showEditorOnMobile ? 'flex' : 'hidden sm:flex'} flex-1 flex-col overflow-hidden min-w-0">
+            <div class="px-3 py-2.5 border-b border-white/10 flex items-center justify-between gap-2">
+              <button type="button" id="note-mobile-back" class="sm:hidden px-2.5 py-1.5 rounded-xl bg-white/10 text-xs font-medium shrink-0">← Notes</button>
+              <input id="note-title-inp" type="text" value="${title.replace(/"/g, '&quot;')}" ${isFs ? 'readonly' : ''} class="bg-transparent font-semibold text-sm sm:text-base focus:outline-none flex-1 min-w-0" placeholder="Note title..." />
+              <button type="button" id="note-export-btn" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-medium">Export</button>
             </div>
             <textarea id="note-body-inp" class="flex-1 w-full p-4 bg-transparent resize-none focus:outline-none leading-relaxed text-sm" placeholder="Start typing...">${body}</textarea>
-            <div class="px-4 py-1.5 border-t border-white/10 text-[11px] opacity-60 flex justify-between">
-              <span id="note-status">${isFs ? `Editing File: ${this.activeFsPath}` : 'Auto-saved locally'}</span>
-              <span id="note-counts">0 words • 0 chars</span>
+            <div class="px-3.5 py-2 border-t border-white/10 text-[11px] opacity-60 flex justify-between shrink-0">
+              <span id="note-status" class="truncate">${isFs ? `File: ${this.activeFsPath}` : 'Saved locally'}</span>
+              <span id="note-counts" class="shrink-0 ml-2">0 words</span>
             </div>
           </div>
         </div>
@@ -1832,19 +1880,29 @@ const Apps = {
       const listEl = container.querySelector('#notes-list');
       notes.forEach(n => {
         const btn = document.createElement('button');
+        btn.type = 'button';
         const active = !isFs && n.id === this.activeNoteId;
-        btn.className = `w-full text-left p-2.5 rounded-xl transition ${active ? 'bg-amber-500/20 border border-amber-400/30' : 'hover:bg-white/5'}`;
+        btn.className = `w-full text-left p-3 rounded-2xl transition ${active ? 'bg-amber-500/20 border border-amber-400/30' : 'bg-white/5 sm:bg-transparent hover:bg-white/10'}`;
         btn.innerHTML = `
-          <div class="font-medium text-xs truncate">${n.title || 'Untitled'}</div>
-          <div class="text-[10px] opacity-60 truncate mt-0.5">${n.body || 'Empty note'}</div>
+          <div class="font-semibold text-xs truncate">${n.title || 'Untitled'}</div>
+          <div class="text-[11px] opacity-65 truncate mt-0.5">${n.body || 'Empty note'}</div>
         `;
         btn.onclick = () => {
           this.activeFsPath = null;
           this.activeNoteId = n.id;
+          this.mobileShowEditor = true;
           this.render(container);
         };
         listEl.appendChild(btn);
       });
+
+      const backBtn = container.querySelector('#note-mobile-back');
+      if (backBtn) {
+        backBtn.onclick = () => {
+          this.mobileShowEditor = false;
+          this.render(container);
+        };
+      }
 
       const titleInp = container.querySelector('#note-title-inp');
       const bodyInp = container.querySelector('#note-body-inp');
@@ -1853,7 +1911,7 @@ const Apps = {
       const updateCounts = () => {
         const txt = bodyInp.value;
         const words = txt.trim() ? txt.trim().split(/\s+/).length : 0;
-        countsEl.textContent = `${words} words • ${txt.length} chars`;
+        countsEl.textContent = `${words}w • ${txt.length}c`;
       };
       updateCounts();
 
@@ -1881,6 +1939,7 @@ const Apps = {
         OS.state.notes.unshift(newNote);
         this.activeFsPath = null;
         this.activeNoteId = newNote.id;
+        this.mobileShowEditor = true;
         OS.saveState();
         this.render(container);
       };
@@ -1905,15 +1964,12 @@ const Apps = {
       let history = [];
 
       container.innerHTML = `
-        <div class="flex flex-col h-full p-4 select-none">
-          <!-- Display -->
-          <div class="rounded-2xl bg-black/30 border border-white/10 p-4 mb-3 text-right flex flex-col justify-end min-h-[104px]">
-            <div id="calc-hist" class="text-xs opacity-60 font-mono-code truncate h-5"></div>
-            <div id="calc-disp" class="text-3xl font-bold font-mono-code tracking-tight truncate mt-1">0</div>
+        <div class="flex flex-col h-full p-3.5 select-none overflow-hidden">
+          <div class="rounded-2xl bg-black/30 border border-white/10 p-3.5 mb-3 text-right flex flex-col justify-end min-h-[92px] shrink-0">
+            <div id="calc-hist" class="text-xs opacity-60 font-mono-code truncate h-4"></div>
+            <div id="calc-disp" class="text-2xl sm:text-3xl font-bold font-mono-code tracking-tight truncate mt-1">0</div>
           </div>
-
-          <!-- Keypad -->
-          <div class="grid grid-cols-4 gap-2 flex-1" id="calc-keys"></div>
+          <div class="grid grid-cols-4 gap-2 flex-1 min-h-0" id="calc-keys"></div>
         </div>
       `;
 
@@ -1968,12 +2024,13 @@ const Apps = {
 
       keys.forEach(k => {
         const btn = document.createElement('button');
+        btn.type = 'button';
         let style = 'bg-white/10 hover:bg-white/15';
         if (k.type === 'op') style = 'bg-blue-600/30 hover:bg-blue-600/45 text-sky-300 font-bold';
         if (k.type === 'fn') style = 'bg-white/5 hover:bg-white/15 text-slate-300';
         if (k.type === 'eq') style = 'bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold shadow-lg';
 
-        btn.className = `rounded-2xl text-lg font-medium active:scale-95 transition flex items-center justify-center ${style}`;
+        btn.className = `rounded-2xl text-base sm:text-lg font-medium active:scale-95 transition flex items-center justify-center min-h-[42px] ${style}`;
         btn.textContent = k.label;
         btn.onclick = () => press(k);
         grid.appendChild(btn);
@@ -1981,19 +2038,31 @@ const Apps = {
     }
   },
 
-  /* -------------------- 4. TERMINAL SHELL -------------------- */
+  /* -------------------- 4. TERMINAL SHELL (MOBILE QUICK CHIPS) -------------------- */
   terminal: {
     cwd: '/Documents',
     mount(container) {
       this.cwd = '/Documents';
       container.innerHTML = `
-        <div class="flex flex-col h-full bg-[#090d16] text-emerald-400 font-mono-code text-xs p-3.5 overflow-hidden">
+        <div class="flex flex-col h-full bg-[#090d16] text-emerald-400 font-mono-code text-xs p-3 overflow-hidden">
           <div id="term-output" class="flex-1 overflow-y-auto space-y-1.5 selectable pb-2">
-            <div class="text-slate-400">AuraOS Adaptive Shell v2.6 — Type <span class="text-sky-400">help</span> for available commands.</div>
+            <div class="text-slate-400">AuraOS Shell v2.7 — Tap a quick command chip below or type <span class="text-sky-400">help</span>.</div>
           </div>
-          <form id="term-form" class="flex items-center gap-2 pt-2 border-t border-white/10">
-            <span id="term-prompt" class="text-sky-400 shrink-0">aura@os:${this.cwd}$</span>
-            <input id="term-input" type="text" autocomplete="off" spellcheck="false" class="bg-transparent text-emerald-300 focus:outline-none w-full" placeholder="Enter command..." />
+
+          <!-- Mobile Quick Command Chips -->
+          <div class="flex items-center gap-1.5 overflow-x-auto py-2 border-t border-white/10 shrink-0">
+            <button type="button" data-cmd="ls" class="px-2.5 py-1 rounded-lg bg-white/10 active:bg-sky-500/30 text-sky-300 shrink-0">ls</button>
+            <button type="button" data-cmd="neofetch" class="px-2.5 py-1 rounded-lg bg-white/10 active:bg-sky-500/30 text-sky-300 shrink-0">neofetch</button>
+            <button type="button" data-cmd="help" class="px-2.5 py-1 rounded-lg bg-white/10 active:bg-sky-500/30 text-sky-300 shrink-0">help</button>
+            <button type="button" data-cmd="mode pc" class="px-2.5 py-1 rounded-lg bg-white/10 active:bg-sky-500/30 text-amber-300 shrink-0">mode pc</button>
+            <button type="button" data-cmd="mode tablet" class="px-2.5 py-1 rounded-lg bg-white/10 active:bg-sky-500/30 text-amber-300 shrink-0">mode tablet</button>
+            <button type="button" data-cmd="clear" class="px-2.5 py-1 rounded-lg bg-white/10 active:bg-rose-500/30 text-rose-300 shrink-0">clear</button>
+          </div>
+
+          <form id="term-form" class="flex items-center gap-2 pt-1.5 border-t border-white/10 shrink-0">
+            <span id="term-prompt" class="text-sky-400 shrink-0 text-[11px]">${this.cwd}$</span>
+            <input id="term-input" type="text" autocomplete="off" spellcheck="false" class="bg-transparent text-emerald-300 focus:outline-none w-full text-xs" placeholder="Command..." />
+            <button type="submit" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 text-[11px] shrink-0">Run</button>
           </form>
         </div>
       `;
@@ -2011,22 +2080,17 @@ const Apps = {
         out.scrollTop = out.scrollHeight;
       };
 
-      form.onsubmit = (e) => {
-        e.preventDefault();
-        const raw = input.value.trim();
+      const execute = (raw) => {
         if (!raw) return;
-        print(`<span class="text-slate-400">${promptEl.textContent}</span> ${raw}`);
-        input.value = '';
-
+        print(`<span class="text-slate-400">aura:${this.cwd}$</span> ${raw}`);
         const [cmd, ...args] = raw.split(/\s+/);
         const argStr = args.join(' ');
         const fs = OS.state.fs;
 
         switch (cmd.toLowerCase()) {
           case 'help':
-            print(`Available commands:\n  <span class="text-sky-300">ls</span>             List directory contents\n  <span class="text-sky-300">cd &lt;dir&gt;</span>       Change directory (.., /, Documents, etc.)\n  <span class="text-sky-300">cat &lt;file&gt;</span>     Read file contents\n  <span class="text-sky-300">mkdir &lt;name&gt;</span>   Create folder\n  <span class="text-sky-300">touch &lt;name&gt;</span>   Create text file\n  <span class="text-sky-300">neofetch</span>       Display system & form-factor diagnostics\n  <span class="text-sky-300">mode &lt;type&gt;</span>    Switch OS mode (pc | tablet | phone)\n  <span class="text-sky-300">whoami</span>         Show active user\n  <span class="text-sky-300">date</span>           Print current date & time\n  <span class="text-sky-300">echo &lt;text&gt;</span>    Print text\n  <span class="text-sky-300">clear</span>          Clear terminal screen`);
+            print(`Commands: ls, cd &lt;dir&gt;, cat &lt;file&gt;, mkdir &lt;name&gt;, touch &lt;name&gt;, neofetch, mode pc|tablet|phone, whoami, date, clear`);
             break;
-
           case 'ls': {
             const dir = fs[this.cwd];
             if (!dir || !dir.children.length) {
@@ -2035,42 +2099,32 @@ const Apps = {
               const formatted = dir.children.map(c => {
                 const p = this.cwd === '/' ? `/${c}` : `${this.cwd}/${c}`;
                 return fs[p]?.type === 'dir' ? `<span class="text-sky-400 font-bold">${c}/</span>` : `<span class="text-emerald-300">${c}</span>`;
-              }).join('   ');
+              }).join('  ');
               print(formatted);
             }
             break;
           }
-
           case 'cd': {
-            if (!argStr || argStr === '/') {
-              this.cwd = '/';
-            } else if (argStr === '..') {
+            if (!argStr || argStr === '/') this.cwd = '/';
+            else if (argStr === '..') {
               const parts = this.cwd.split('/').filter(Boolean);
               parts.pop();
               this.cwd = '/' + parts.join('/');
             } else {
               const target = argStr.startsWith('/') ? argStr : (this.cwd === '/' ? `/${argStr}` : `${this.cwd}/${argStr}`);
-              if (fs[target] && fs[target].type === 'dir') {
-                this.cwd = target;
-              } else {
-                print(`<span class="text-rose-400">cd: no such directory: ${argStr}</span>`);
-              }
+              if (fs[target] && fs[target].type === 'dir') this.cwd = target;
+              else print(`<span class="text-rose-400">cd: no such directory: ${argStr}</span>`);
             }
-            promptEl.textContent = `aura@os:${this.cwd}$`;
+            promptEl.textContent = `${this.cwd}$`;
             break;
           }
-
           case 'cat': {
             if (!argStr) { print('<span class="text-rose-400">Usage: cat &lt;filename&gt;</span>'); break; }
             const target = argStr.startsWith('/') ? argStr : (this.cwd === '/' ? `/${argStr}` : `${this.cwd}/${argStr}`);
-            if (fs[target] && fs[target].type === 'file') {
-              print(`<span class="text-slate-200">${fs[target].content}</span>`);
-            } else {
-              print(`<span class="text-rose-400">cat: file not found: ${argStr}</span>`);
-            }
+            if (fs[target] && fs[target].type === 'file') print(`<span class="text-slate-200">${fs[target].content}</span>`);
+            else print(`<span class="text-rose-400">cat: file not found: ${argStr}</span>`);
             break;
           }
-
           case 'mkdir': {
             if (!argStr) break;
             const target = this.cwd === '/' ? `/${argStr}` : `${this.cwd}/${argStr}`;
@@ -2082,7 +2136,6 @@ const Apps = {
             }
             break;
           }
-
           case 'touch': {
             if (!argStr) break;
             const target = this.cwd === '/' ? `/${argStr}` : `${this.cwd}/${argStr}`;
@@ -2094,71 +2147,73 @@ const Apps = {
             }
             break;
           }
-
           case 'mode': {
             const m = argStr.toLowerCase();
             if (['pc', 'tablet', 'phone'].includes(m)) {
               OS.setMode(m);
-              print(`Switched workspace form factor to <span class="text-sky-300">${m.toUpperCase()}</span>`);
+              print(`Switched to <span class="text-sky-300">${m.toUpperCase()}</span>`);
             } else {
               print(`<span class="text-rose-400">Usage: mode pc | tablet | phone</span>`);
             }
             break;
           }
-
           case 'neofetch':
-            print(`<span class="text-sky-400 font-bold">   /\\   </span>  <span class="text-white font-bold">${OS.state.userName}@AuraOS</span>\n<span class="text-sky-400 font-bold">  /  \\  </span>  -------------------\n<span class="text-indigo-400 font-bold"> / /\\ \\ </span>  <span class="text-sky-300">OS:</span> AuraOS 2.6 Adaptive Web\n<span class="text-purple-400 font-bold">/______\\</span>  <span class="text-sky-300">Active Mode:</span> ${OS.state.mode.toUpperCase()} (Auto: ${OS.state.detectedMode.toUpperCase()})\n          <span class="text-sky-300">Resolution:</span> ${window.innerWidth}x${window.innerHeight}\n          <span class="text-sky-300">Theme:</span> ${OS.state.theme}`);
+            print(`<span class="text-white font-bold">${OS.state.userName}@AuraOS</span>\nOS: AuraOS 2.7 Adaptive\nMode: ${OS.state.mode.toUpperCase()} (Auto: ${OS.state.detectedMode.toUpperCase()})\nViewport: ${window.innerWidth}x${window.innerHeight}`);
             break;
-
           case 'whoami':
             print(OS.state.userName);
             break;
-
           case 'date':
             print(new Date().toString());
             break;
-
           case 'echo':
             print(argStr);
             break;
-
           case 'clear':
             out.innerHTML = '';
             break;
-
           default:
-            print(`<span class="text-rose-400">Command not found: ${cmd}. Type 'help'.</span>`);
+            print(`<span class="text-rose-400">Unknown command: ${cmd}</span>`);
         }
       };
 
-      setTimeout(() => input.focus(), 60);
+      form.onsubmit = (e) => {
+        e.preventDefault();
+        const raw = input.value.trim();
+        input.value = '';
+        execute(raw);
+      };
+
+      container.querySelectorAll('[data-cmd]').forEach(btn => {
+        btn.onclick = () => execute(btn.dataset.cmd);
+      });
     }
   },
 
-  /* -------------------- 5. BROWSER -------------------- */
+  /* -------------------- 5. BROWSER (MOBILE-SAFE COMPACT HEADER) -------------------- */
   browser: {
     mount(container) {
       let currentUrl = 'aura://home';
 
       container.innerHTML = `
-        <div class="flex flex-col h-full text-sm">
-          <!-- Browser Bar -->
-          <div class="px-3 py-2 border-b border-white/10 flex items-center gap-2 bg-black/15">
-            <button id="br-home" class="p-1.5 rounded-lg hover:bg-white/10 transition" title="Start Page">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+        <div class="flex flex-col h-full text-sm overflow-hidden">
+          <!-- Compact Browser Bar -->
+          <div class="px-2.5 py-2 border-b border-white/10 flex items-center gap-1.5 bg-black/15 shrink-0">
+            <button type="button" id="br-home" class="p-2 rounded-xl bg-white/5 hover:bg-white/15 active:scale-95 transition shrink-0" title="Start Page">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
             </button>
-            <form id="br-form" class="flex-1 flex items-center gap-2">
-              <input id="br-url" type="text" value="aura://home" class="w-full px-3 py-1.5 rounded-xl bg-black/25 border border-white/10 text-xs font-mono-code focus:outline-none focus:border-blue-500" placeholder="Enter URL or choose a portal..." />
-              <button type="submit" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium">Go</button>
+            <form id="br-form" class="flex-1 flex items-center gap-1.5 min-w-0">
+              <input id="br-url" type="text" value="aura://home" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-xl bg-black/25 border border-white/10 text-xs font-mono-code focus:outline-none focus:border-blue-500" placeholder="Enter URL..." />
+              <button type="submit" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 active:scale-95 text-white text-xs font-medium shrink-0">Go</button>
             </form>
           </div>
 
-          <!-- Bookmarks Strip -->
-          <div class="px-3 py-1.5 border-b border-white/10 flex items-center gap-2 overflow-x-auto text-xs bg-black/10">
-            <button data-nav="aura://home" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/15 shrink-0">Aura Start</button>
-            <button data-nav="aura://weather" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/15 shrink-0">Weather Radar</button>
-            <button data-nav="aura://wiki" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/15 shrink-0">Tech Encyclopedia</button>
-            <button data-nav="https://en.wikipedia.org/wiki/Main_Page" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/15 shrink-0">Wikipedia (Live)</button>
+          <!-- Horizontal Scrollable Bookmarks -->
+          <div class="px-2.5 py-1.5 border-b border-white/10 flex items-center gap-1.5 overflow-x-auto text-xs bg-black/10 shrink-0">
+            <button type="button" data-nav="aura://home" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/15 shrink-0">Start</button>
+            <button type="button" data-nav="aura://weather" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/15 shrink-0">Weather</button>
+            <button type="button" data-nav="aura://wiki" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/15 shrink-0">Aura Wiki</button>
+            <button type="button" data-nav="https://en.wikipedia.org/wiki/Main_Page" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/15 shrink-0">Wikipedia</button>
           </div>
 
           <!-- Viewport -->
@@ -2178,63 +2233,65 @@ const Apps = {
 
         if (currentUrl === 'aura://home') {
           view.innerHTML = `
-            <div class="p-6 sm:p-10 max-w-2xl mx-auto text-center">
-              <h2 class="text-2xl font-bold mb-2">AuraNet Explorer</h2>
-              <p class="text-xs opacity-70 mb-6">Fast, sandboxed browsing across PC, Tablet, and Phone workspaces.</p>
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-left">
-                <div onclick="this.closest('.win-body').querySelector('#br-url').value='aura://weather'; this.closest('.win-body').querySelector('#br-form').dispatchEvent(new Event('submit'));" class="p-4 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 cursor-pointer transition">
-                  <div class="text-amber-400 font-semibold text-sm mb-1">Weather Forecast</div>
-                  <div class="text-xs opacity-70">Interactive 5-day meteorological outlook</div>
-                </div>
-                <div onclick="this.closest('.win-body').querySelector('#br-url').value='aura://wiki'; this.closest('.win-body').querySelector('#br-form').dispatchEvent(new Event('submit'));" class="p-4 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 cursor-pointer transition">
-                  <div class="text-sky-400 font-semibold text-sm mb-1">Aura Encyclopedia</div>
-                  <div class="text-xs opacity-70">Offline architecture & OS documentation</div>
-                </div>
-                <div onclick="this.closest('.win-body').querySelector('#br-url').value='https://en.wikipedia.org/wiki/Main_Page'; this.closest('.win-body').querySelector('#br-form').dispatchEvent(new Event('submit'));" class="p-4 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 cursor-pointer transition">
+            <div class="p-5 sm:p-8 max-w-xl mx-auto text-center">
+              <h2 class="text-xl font-bold mb-1.5">AuraNet Explorer</h2>
+              <p class="text-xs opacity-70 mb-5">Fast mobile & desktop web portals.</p>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-left">
+                <button type="button" data-portal="aura://weather" class="p-4 rounded-2xl bg-white/5 hover:bg-white/10 active:scale-98 border border-white/10 text-left transition">
+                  <div class="text-amber-400 font-semibold text-sm mb-1">Weather Radar</div>
+                  <div class="text-xs opacity-70">5-day local forecast</div>
+                </button>
+                <button type="button" data-portal="aura://wiki" class="p-4 rounded-2xl bg-white/5 hover:bg-white/10 active:scale-98 border border-white/10 text-left transition">
+                  <div class="text-sky-400 font-semibold text-sm mb-1">Aura Docs</div>
+                  <div class="text-xs opacity-70">Adaptive OS architecture</div>
+                </button>
+                <button type="button" data-portal="https://en.wikipedia.org/wiki/Main_Page" class="p-4 rounded-2xl bg-white/5 hover:bg-white/10 active:scale-98 border border-white/10 text-left transition">
                   <div class="text-emerald-400 font-semibold text-sm mb-1">Wikipedia Live</div>
-                  <div class="text-xs opacity-70">Load live external web pages</div>
-                </div>
+                  <div class="text-xs opacity-70">Browse live web content</div>
+                </button>
               </div>
             </div>
           `;
+          view.querySelectorAll('[data-portal]').forEach(p => {
+            p.onclick = () => navigate(p.dataset.portal);
+          });
         } else if (currentUrl === 'aura://weather') {
           view.innerHTML = `
-            <div class="p-6 max-w-xl mx-auto">
-              <div class="p-6 rounded-3xl bg-gradient-to-br from-sky-500/20 to-indigo-600/20 border border-white/15 mb-4 flex items-center justify-between">
+            <div class="p-4 sm:p-6 max-w-lg mx-auto">
+              <div class="p-5 rounded-3xl bg-gradient-to-br from-sky-500/20 to-indigo-600/20 border border-white/15 mb-3 flex items-center justify-between">
                 <div>
                   <div class="text-xs uppercase tracking-wider text-sky-300 font-semibold">Sofia, Bulgaria</div>
-                  <div class="text-4xl font-bold mt-1">21°C</div>
-                  <div class="text-xs opacity-80 mt-1">Partly Cloudy • Humidity 48% • Wind 11 km/h</div>
+                  <div class="text-3xl font-bold mt-1">21°C</div>
+                  <div class="text-xs opacity-80 mt-1">Partly Cloudy • Humidity 48%</div>
                 </div>
-                <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2"/></svg>
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2"/></svg>
               </div>
               <div class="grid grid-cols-4 gap-2 text-center text-xs">
-                <div class="p-3 rounded-2xl bg-white/5 border border-white/10"><div class="opacity-60">Tue</div><div class="font-bold text-base my-1">22°</div><div>Sunny</div></div>
-                <div class="p-3 rounded-2xl bg-white/5 border border-white/10"><div class="opacity-60">Wed</div><div class="font-bold text-base my-1">19°</div><div>Breezy</div></div>
-                <div class="p-3 rounded-2xl bg-white/5 border border-white/10"><div class="opacity-60">Thu</div><div class="font-bold text-base my-1">17°</div><div>Showers</div></div>
-                <div class="p-3 rounded-2xl bg-white/5 border border-white/10"><div class="opacity-60">Fri</div><div class="font-bold text-base my-1">20°</div><div>Clear</div></div>
+                <div class="p-2.5 rounded-2xl bg-white/5 border border-white/10"><div class="opacity-60">Tue</div><div class="font-bold text-sm my-1">22°</div><div>Sunny</div></div>
+                <div class="p-2.5 rounded-2xl bg-white/5 border border-white/10"><div class="opacity-60">Wed</div><div class="font-bold text-sm my-1">19°</div><div>Breezy</div></div>
+                <div class="p-2.5 rounded-2xl bg-white/5 border border-white/10"><div class="opacity-60">Thu</div><div class="font-bold text-sm my-1">17°</div><div>Rain</div></div>
+                <div class="p-2.5 rounded-2xl bg-white/5 border border-white/10"><div class="opacity-60">Fri</div><div class="font-bold text-sm my-1">20°</div><div>Clear</div></div>
               </div>
             </div>
           `;
         } else if (currentUrl === 'aura://wiki') {
           view.innerHTML = `
-            <div class="p-6 max-w-2xl mx-auto space-y-3 leading-relaxed">
-              <h2 class="text-xl font-bold text-sky-300">Adaptive Multi-Device Operating Systems</h2>
-              <p class="text-xs opacity-85">Modern operating environments bridge the gap between desktop productivity and mobile touch ergonomics. AuraOS inspects viewport geometry and pointer sensors at boot to tailor windowing chrome, docks, and gesture navigation.</p>
-              <div class="p-4 rounded-2xl bg-white/5 border border-white/10 text-xs">
-                <strong>Form Factor Continuum:</strong><br/>
-                • <b>PC Mode:</b> Overlapping resizable windows with taskbar.<br/>
-                • <b>Tablet Mode:</b> Split-screen cards, widgets, and floating dock.<br/>
-                • <b>Phone Mode:</b> Full-bleed app cards with gesture switcher.
+            <div class="p-5 max-w-xl mx-auto space-y-3 leading-relaxed">
+              <h2 class="text-lg font-bold text-sky-300">AuraOS Continuum Architecture</h2>
+              <p class="text-xs opacity-85">AuraOS automatically adapts its window compositor and input ergonomics across PC, Tablet, and Phone form factors.</p>
+              <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10 text-xs space-y-1">
+                <div><strong>PC Mode:</strong> Floating resizable windows & taskbar.</div>
+                <div><strong>Tablet Mode:</strong> Split-screen cards, widgets & dock.</div>
+                <div><strong>Phone Mode:</strong> Safe-area full-screen cards & gesture bar.</div>
               </div>
             </div>
           `;
         } else {
           view.innerHTML = `
             <div class="w-full h-full flex flex-col">
-              <div class="px-3 py-1 bg-amber-500/15 text-amber-200 text-[11px] flex items-center justify-between">
-                <span>External site loaded in sandboxed frame (some sites block embedding via X-Frame-Options).</span>
-                <a href="${currentUrl}" target="_blank" rel="noopener" class="underline font-semibold">Open Tab ↗</a>
+              <div class="px-3 py-1.5 bg-amber-500/15 text-amber-200 text-[11px] flex items-center justify-between gap-2 shrink-0">
+                <span class="truncate">Sandboxed frame view</span>
+                <a href="${currentUrl}" target="_blank" rel="noopener" class="underline font-semibold shrink-0">Open External ↗</a>
               </div>
               <iframe src="${currentUrl}" class="w-full flex-1 bg-white border-0" sandbox="allow-scripts allow-same-origin allow-forms"></iframe>
             </div>
@@ -2262,9 +2319,9 @@ const Apps = {
     step: 0,
     trackIdx: 0,
     tracks: [
-      { title: 'Midnight Glass (Lo-Fi Synth)', artist: 'Aura Ambient Engine', tempo: 420, notes: [261.63, 329.63, 392.00, 493.88, 392.00, 329.63, 293.66, 349.23] },
-      { title: 'Orbital Drift (Deep Space)', artist: 'Cosmo Pulse', tempo: 520, notes: [220.00, 261.63, 329.63, 440.00, 392.00, 329.63, 246.94, 293.66] },
-      { title: 'Neon Rain (Cyber Chill)', artist: 'Synthwave Core', tempo: 340, notes: [196.00, 246.94, 293.66, 369.99, 440.00, 369.99, 293.66, 246.94] }
+      { title: 'Midnight Glass', artist: 'Aura Ambient Engine', tempo: 420, notes: [261.63, 329.63, 392.00, 493.88, 392.00, 329.63, 293.66, 349.23] },
+      { title: 'Orbital Drift', artist: 'Cosmo Pulse', tempo: 520, notes: [220.00, 261.63, 329.63, 440.00, 392.00, 329.63, 246.94, 293.66] },
+      { title: 'Neon Rain', artist: 'Synthwave Core', tempo: 340, notes: [196.00, 246.94, 293.66, 369.99, 440.00, 369.99, 293.66, 246.94] }
     ],
 
     mount(container) {
@@ -2273,28 +2330,26 @@ const Apps = {
       let volume = 0.25;
 
       container.innerHTML = `
-        <div class="flex flex-col h-full p-5 justify-between items-center text-center">
+        <div class="flex flex-col h-full p-5 justify-between items-center text-center overflow-y-auto">
           <div class="w-full">
-            <div class="text-[11px] uppercase tracking-widest text-pink-400 font-semibold">Web Audio Synthesizer</div>
+            <div class="text-[11px] uppercase tracking-widest text-pink-400 font-semibold">Web Audio Synth</div>
             <h3 id="mus-title" class="text-lg font-bold mt-1">${this.tracks[0].title}</h3>
             <p id="mus-artist" class="text-xs opacity-70">${this.tracks[0].artist}</p>
           </div>
 
-          <!-- Animated Visualizer Bars -->
           <div id="mus-viz" class="flex items-end justify-center gap-1.5 h-24 w-full max-w-xs my-3">
-            ${Array.from({ length: 16 }).map(() => `<div class="viz-bar w-2.5 bg-gradient-to-t from-pink-500 to-indigo-400 rounded-full transition-all duration-150" style="height: 16%;"></div>`).join('')}
+            ${Array.from({ length: 14 }).map(() => `<div class="viz-bar w-2.5 bg-gradient-to-t from-pink-500 to-indigo-400 rounded-full transition-all duration-150" style="height: 16%;"></div>`).join('')}
           </div>
 
-          <!-- Controls -->
           <div class="w-full max-w-xs space-y-4">
             <div class="flex items-center justify-center gap-5">
-              <button id="mus-prev" class="p-3 rounded-full bg-white/10 hover:bg-white/20 transition">
+              <button type="button" id="mus-prev" class="p-3.5 rounded-full bg-white/10 hover:bg-white/20 active:scale-90 transition">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" y1="19" x2="5" y2="5" stroke="currentColor" stroke-width="2"/></svg>
               </button>
-              <button id="mus-play" class="w-14 h-14 rounded-full bg-gradient-to-tr from-pink-500 to-rose-500 text-white flex items-center justify-center shadow-lg shadow-pink-500/30 hover:scale-105 active:scale-95 transition">
+              <button type="button" id="mus-play" class="w-14 h-14 rounded-full bg-gradient-to-tr from-pink-500 to-rose-500 text-white flex items-center justify-center shadow-lg shadow-pink-500/30 active:scale-90 transition">
                 <svg id="mus-play-icon" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
               </button>
-              <button id="mus-next" class="p-3 rounded-full bg-white/10 hover:bg-white/20 transition">
+              <button type="button" id="mus-next" class="p-3.5 rounded-full bg-white/10 hover:bg-white/20 active:scale-90 transition">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19" stroke="currentColor" stroke-width="2"/></svg>
               </button>
             </div>
@@ -2332,7 +2387,7 @@ const Apps = {
         osc.stop(now + 0.48);
 
         bars.forEach((b, idx) => {
-          const h = Math.max(15, Math.floor(Math.random() * 95 * (1 - Math.abs(idx - 7.5) / 10)));
+          const h = Math.max(15, Math.floor(Math.random() * 95 * (1 - Math.abs(idx - 6.5) / 9)));
           b.style.height = `${h}%`;
         });
       };
@@ -2394,7 +2449,7 @@ const Apps = {
     }
   },
 
-  /* -------------------- 7. PAINT / SKETCH STUDIO -------------------- */
+  /* -------------------- 7. PAINT / SKETCH STUDIO (TOUCH & POINTER FIXED) -------------------- */
   paint: {
     mount(container) {
       let color = '#38bdf8';
@@ -2402,24 +2457,21 @@ const Apps = {
       let drawing = false;
 
       container.innerHTML = `
-        <div class="flex flex-col h-full">
-          <!-- Toolbar -->
-          <div class="px-3 py-2 border-b border-white/10 flex flex-wrap items-center justify-between gap-2 bg-black/15">
+        <div class="flex flex-col h-full overflow-hidden">
+          <div class="px-3 py-2 border-b border-white/10 flex flex-wrap items-center justify-between gap-2 bg-black/15 shrink-0">
             <div class="flex items-center gap-1.5">
               ${['#38bdf8', '#f43f5e', '#34d399', '#fbbf24', '#c084fc', '#ffffff', '#0f172a'].map(c =>
-                `<button data-col="${c}" class="w-6 h-6 rounded-full border border-white/30 hover:scale-110 transition" style="background:${c};"></button>`
+                `<button type="button" data-col="${c}" class="w-6 h-6 rounded-full border border-white/30 active:scale-110 transition" style="background:${c};"></button>`
               ).join('')}
             </div>
             <div class="flex items-center gap-2 text-xs">
-              <span>Size</span>
-              <input id="pt-size" type="range" min="2" max="24" value="5" class="w-20 accent-sky-400" />
-              <button id="pt-clear" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20">Clear</button>
-              <button id="pt-save" class="px-2.5 py-1 rounded-lg bg-sky-600 text-white font-medium">Save PNG</button>
+              <input id="pt-size" type="range" min="2" max="24" value="5" class="w-16 sm:w-20 accent-sky-400" />
+              <button type="button" id="pt-clear" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20">Clear</button>
+              <button type="button" id="pt-save" class="px-2.5 py-1 rounded-lg bg-sky-600 text-white font-medium">Save</button>
             </div>
           </div>
-          <!-- Canvas Wrapper -->
-          <div class="flex-1 relative bg-[#0f172a] overflow-hidden" id="pt-wrap">
-            <canvas id="pt-canvas" class="w-full h-full block touch-none cursor-crosshair"></canvas>
+          <div class="flex-1 relative bg-[#0f172a] overflow-hidden min-h-0" id="pt-wrap">
+            <canvas id="pt-canvas" style="touch-action: none;" class="w-full h-full block cursor-crosshair"></canvas>
           </div>
         </div>
       `;
@@ -2434,44 +2486,64 @@ const Apps = {
         const temp = document.createElement('canvas');
         temp.width = canvas.width;
         temp.height = canvas.height;
-        temp.getContext('2d').drawImage(canvas, 0, 0);
+        if (temp.width > 0 && temp.height > 0) {
+          temp.getContext('2d').drawImage(canvas, 0, 0);
+        }
 
         canvas.width = rect.width;
         canvas.height = rect.height;
         ctx.fillStyle = '#0f172a';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
-        ctx.drawImage(temp, 0, 0);
+        if (temp.width > 0 && temp.height > 0) {
+          ctx.drawImage(temp, 0, 0);
+        }
       };
 
-      setTimeout(resizeCanvas, 40);
+      setTimeout(resizeCanvas, 50);
       const ro = new ResizeObserver(resizeCanvas);
       ro.observe(wrap);
 
-      const getPos = (e) => {
+      const getCoords = (e) => {
         const r = canvas.getBoundingClientRect();
-        return { x: e.clientX - r.left, y: e.clientY - r.top };
+        const clientX = e.touches && e.touches.length ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches && e.touches.length ? e.touches[0].clientY : e.clientY;
+        return { x: clientX - r.left, y: clientY - r.top };
       };
 
-      canvas.addEventListener('pointerdown', (e) => {
+      const startDraw = (e) => {
+        if (e.cancelable) e.preventDefault();
         drawing = true;
-        canvas.setPointerCapture(e.pointerId);
-        const p = getPos(e);
+        const p = getCoords(e);
         ctx.beginPath();
         ctx.moveTo(p.x, p.y);
-      });
+        ctx.lineTo(p.x + 0.1, p.y + 0.1);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = size;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+      };
 
-      canvas.addEventListener('pointermove', (e) => {
+      const moveDraw = (e) => {
         if (!drawing) return;
-        const p = getPos(e);
+        if (e.cancelable) e.preventDefault();
+        const p = getCoords(e);
         ctx.lineTo(p.x, p.y);
         ctx.strokeStyle = color;
         ctx.lineWidth = size;
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
         ctx.stroke();
-      });
+      };
 
-      canvas.addEventListener('pointerup', () => { drawing = false; });
+      const endDraw = () => { drawing = false; };
+
+      canvas.addEventListener('pointerdown', startDraw);
+      canvas.addEventListener('pointermove', moveDraw);
+      canvas.addEventListener('pointerup', endDraw);
+      canvas.addEventListener('touchstart', startDraw, { passive: false });
+      canvas.addEventListener('touchmove', moveDraw, { passive: false });
+      canvas.addEventListener('touchend', endDraw);
 
       container.querySelectorAll('[data-col]').forEach(btn => {
         btn.onclick = () => { color = btn.dataset.col; };
@@ -2491,7 +2563,7 @@ const Apps = {
     }
   },
 
-  /* -------------------- 8. SNAKE ARCADE (KEYBOARD + TOUCH CONTROLS) -------------------- */
+  /* -------------------- 8. SNAKE ARCADE (RESPONSIVE CANVAS + INSTANT TOUCH D-PAD) -------------------- */
   arcade: {
     loopId: null,
     keyHandler: null,
@@ -2505,25 +2577,25 @@ const Apps = {
       let gameOver = false;
 
       container.innerHTML = `
-        <div class="flex flex-col h-full items-center justify-between p-3 select-none">
-          <div class="w-full flex items-center justify-between px-2">
+        <div class="flex flex-col h-full items-center justify-between p-3 select-none overflow-hidden">
+          <div class="w-full flex items-center justify-between px-1 shrink-0">
             <span class="text-xs font-semibold text-lime-400">NEON SNAKE</span>
             <span id="sn-score" class="font-mono-code text-xs font-bold px-2.5 py-1 rounded-full bg-white/10">Score: 0</span>
-            <button id="sn-restart" class="text-xs px-2.5 py-1 rounded-lg bg-lime-500/20 text-lime-300 hover:bg-lime-500/30">Restart</button>
+            <button type="button" id="sn-restart" class="text-xs px-3 py-1 rounded-xl bg-lime-500/20 text-lime-300 active:bg-lime-500/35">Restart</button>
           </div>
 
-          <div class="my-auto flex items-center justify-center">
-            <canvas id="sn-canvas" width="270" height="270" class="rounded-2xl bg-[#070b14] border border-white/15 shadow-inner"></canvas>
+          <div class="my-auto flex items-center justify-center w-full flex-1 min-h-0 py-1">
+            <canvas id="sn-canvas" width="252" height="252" class="max-w-full max-h-full aspect-square rounded-2xl bg-[#070b14] border border-white/15 shadow-inner"></canvas>
           </div>
 
-          <!-- Touch D-Pad for Phone & Tablet -->
-          <div class="grid grid-cols-3 gap-1.5 w-36 pb-1">
+          <!-- Instant Touch D-Pad -->
+          <div class="grid grid-cols-3 gap-2 w-44 pb-1 shrink-0">
             <div></div>
-            <button data-dir="up" class="p-2.5 rounded-xl bg-white/10 active:bg-lime-500/40 flex items-center justify-center">▲</button>
+            <button type="button" data-dir="up" class="h-11 rounded-2xl bg-white/15 active:bg-lime-500 active:text-slate-950 font-bold flex items-center justify-center">▲</button>
             <div></div>
-            <button data-dir="left" class="p-2.5 rounded-xl bg-white/10 active:bg-lime-500/40 flex items-center justify-center">◀</button>
-            <button data-dir="down" class="p-2.5 rounded-xl bg-white/10 active:bg-lime-500/40 flex items-center justify-center">▼</button>
-            <button data-dir="right" class="p-2.5 rounded-xl bg-white/10 active:bg-lime-500/40 flex items-center justify-center">▶</button>
+            <button type="button" data-dir="left" class="h-11 rounded-2xl bg-white/15 active:bg-lime-500 active:text-slate-950 font-bold flex items-center justify-center">◀</button>
+            <button type="button" data-dir="down" class="h-11 rounded-2xl bg-white/15 active:bg-lime-500 active:text-slate-950 font-bold flex items-center justify-center">▼</button>
+            <button type="button" data-dir="right" class="h-11 rounded-2xl bg-white/15 active:bg-lime-500 active:text-slate-950 font-bold flex items-center justify-center">▶</button>
           </div>
         </div>
       `;
@@ -2576,24 +2648,21 @@ const Apps = {
           }
         }
 
-        // Draw
         ctx.fillStyle = '#070b14';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-        // Food
         ctx.fillStyle = '#f43f5e';
         ctx.beginPath();
         ctx.arc(food.x * cell + cell / 2, food.y * cell + cell / 2, cell * 0.38, 0, Math.PI * 2);
         ctx.fill();
 
-        // Snake
         snake.forEach((seg, i) => {
           ctx.fillStyle = i === 0 ? '#a3e635' : '#4ade80';
           ctx.fillRect(seg.x * cell + 1, seg.y * cell + 1, cell - 2, cell - 2);
         });
 
         if (gameOver) {
-          ctx.fillStyle = 'rgba(0,0,0,0.72)';
+          ctx.fillStyle = 'rgba(0,0,0,0.75)';
           ctx.fillRect(0, 0, canvas.width, canvas.height);
           ctx.fillStyle = '#fff';
           ctx.font = 'bold 18px Inter, sans-serif';
@@ -2614,12 +2683,15 @@ const Apps = {
       window.addEventListener('keydown', this.keyHandler);
 
       container.querySelectorAll('[data-dir]').forEach(b => {
-        b.onclick = () => setDirection(b.dataset.dir);
+        b.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          setDirection(b.dataset.dir);
+        });
       });
       container.querySelector('#sn-restart').onclick = reset;
 
       clearInterval(this.loopId);
-      this.loopId = setInterval(tick, 130);
+      this.loopId = setInterval(tick, 135);
     },
 
     unmount() {
@@ -2632,40 +2704,40 @@ const Apps = {
   settings: {
     mount(container) {
       container.innerHTML = `
-        <div class="flex-1 overflow-y-auto p-5 space-y-6 text-sm">
+        <div class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-5 text-sm">
           <!-- Workspace Form Factor -->
           <section>
-            <h3 class="text-xs font-semibold uppercase tracking-wider opacity-60 mb-2.5">Workspace Form Factor (Live Switch)</h3>
-            <div class="grid grid-cols-3 gap-2.5">
-              <button onclick="OS.setMode('pc')" class="p-3.5 rounded-2xl border ${OS.state.mode === 'pc' ? 'border-blue-500 bg-blue-500/20' : 'border-white/10 bg-white/5'} flex flex-col items-center gap-1.5 transition">
+            <h3 class="text-xs font-semibold uppercase tracking-wider opacity-60 mb-2.5">Workspace Form Factor</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <button type="button" onclick="OS.setMode('pc')" class="p-3.5 rounded-2xl border ${OS.state.mode === 'pc' ? 'border-blue-500 bg-blue-500/20' : 'border-white/10 bg-white/5'} flex sm:flex-col items-center gap-3 sm:gap-1.5 transition">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
                 <span class="text-xs font-semibold">PC Mode</span>
               </button>
-              <button onclick="OS.setMode('tablet')" class="p-3.5 rounded-2xl border ${OS.state.mode === 'tablet' ? 'border-blue-500 bg-blue-500/20' : 'border-white/10 bg-white/5'} flex flex-col items-center gap-1.5 transition">
+              <button type="button" onclick="OS.setMode('tablet')" class="p-3.5 rounded-2xl border ${OS.state.mode === 'tablet' ? 'border-blue-500 bg-blue-500/20' : 'border-white/10 bg-white/5'} flex sm:flex-col items-center gap-3 sm:gap-1.5 transition">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2.5"/><circle cx="12" cy="18" r="1"/></svg>
                 <span class="text-xs font-semibold">Tablet Mode</span>
               </button>
-              <button onclick="OS.setMode('phone')" class="p-3.5 rounded-2xl border ${OS.state.mode === 'phone' ? 'border-blue-500 bg-blue-500/20' : 'border-white/10 bg-white/5'} flex flex-col items-center gap-1.5 transition">
+              <button type="button" onclick="OS.setMode('phone')" class="p-3.5 rounded-2xl border ${OS.state.mode === 'phone' ? 'border-blue-500 bg-blue-500/20' : 'border-white/10 bg-white/5'} flex sm:flex-col items-center gap-3 sm:gap-1.5 transition">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg>
                 <span class="text-xs font-semibold">Phone Mode</span>
               </button>
             </div>
-            <p class="text-[11px] opacity-65 mt-2">Auto-detected hardware profile: <strong>${OS.state.detectedMode.toUpperCase()}</strong> (${window.innerWidth}×${window.innerHeight})</p>
+            <p class="text-[11px] opacity-65 mt-2">Auto-detected: <strong>${OS.state.detectedMode.toUpperCase()}</strong> (${window.innerWidth}×${window.innerHeight})</p>
           </section>
 
           <!-- Personalization -->
           <section>
             <h3 class="text-xs font-semibold uppercase tracking-wider opacity-60 mb-2.5">Appearance & Wallpaper</h3>
-            <div class="flex gap-2.5 mb-3">
-              <button onclick="OS.setTheme('dark')" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-medium">Dark Glass</button>
-              <button onclick="OS.setTheme('light')" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-medium">Frosted Light</button>
+            <div class="flex gap-2 mb-3">
+              <button type="button" onclick="OS.setTheme('dark')" class="flex-1 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-medium">Dark Glass</button>
+              <button type="button" onclick="OS.setTheme('light')" class="flex-1 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-medium">Frosted Light</button>
             </div>
             <div class="grid grid-cols-5 gap-2">
-              <button onclick="OS.setWallpaper('wp-aurora')" class="h-12 rounded-xl wp-aurora border border-white/25"></button>
-              <button onclick="OS.setWallpaper('wp-sunset')" class="h-12 rounded-xl wp-sunset border border-white/25"></button>
-              <button onclick="OS.setWallpaper('wp-ocean')" class="h-12 rounded-xl wp-ocean border border-white/25"></button>
-              <button onclick="OS.setWallpaper('wp-emerald')" class="h-12 rounded-xl wp-emerald border border-white/25"></button>
-              <button onclick="OS.setWallpaper('wp-daylight')" class="h-12 rounded-xl wp-daylight border border-white/25"></button>
+              <button type="button" onclick="OS.setWallpaper('wp-aurora')" class="h-11 rounded-xl wp-aurora border border-white/25"></button>
+              <button type="button" onclick="OS.setWallpaper('wp-sunset')" class="h-11 rounded-xl wp-sunset border border-white/25"></button>
+              <button type="button" onclick="OS.setWallpaper('wp-ocean')" class="h-11 rounded-xl wp-ocean border border-white/25"></button>
+              <button type="button" onclick="OS.setWallpaper('wp-emerald')" class="h-11 rounded-xl wp-emerald border border-white/25"></button>
+              <button type="button" onclick="OS.setWallpaper('wp-daylight')" class="h-11 rounded-xl wp-daylight border border-white/25"></button>
             </div>
           </section>
 
@@ -2673,18 +2745,18 @@ const Apps = {
           <section>
             <h3 class="text-xs font-semibold uppercase tracking-wider opacity-60 mb-2">User Account</h3>
             <div class="flex gap-2">
-              <input id="set-username" type="text" value="${OS.state.userName}" class="flex-1 px-3 py-2 rounded-xl bg-black/25 border border-white/10 text-xs focus:outline-none focus:border-blue-500" />
-              <button id="set-save-user" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-medium">Save</button>
+              <input id="set-username" type="text" value="${OS.state.userName}" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-black/25 border border-white/10 text-xs focus:outline-none focus:border-blue-500" />
+              <button type="button" id="set-save-user" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-medium shrink-0">Save</button>
             </div>
           </section>
 
           <!-- System & Reset -->
-          <section class="pt-4 border-t border-white/10 flex items-center justify-between">
+          <section class="pt-4 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <div class="text-xs font-semibold">Factory Reset AuraOS</div>
-              <div class="text-[11px] opacity-65">Re-run the initial setup wizard and restore default files.</div>
+              <div class="text-[11px] opacity-65">Re-run initial setup wizard and restore defaults.</div>
             </div>
-            <button onclick="OS.resetOS()" class="px-3.5 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30 text-xs font-semibold">Reset OS</button>
+            <button type="button" onclick="OS.resetOS()" class="px-4 py-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30 text-xs font-semibold shrink-0">Reset OS</button>
           </section>
         </div>
       `;
